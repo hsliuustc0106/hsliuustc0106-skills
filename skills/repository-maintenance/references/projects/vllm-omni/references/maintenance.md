@@ -18,7 +18,111 @@ Validate delivered repository identities as owner/name and compare them
 case-insensitively; malformed identities are unknown, not another repository.
 See `tests/test_omni_daily.py` for executable normalized snapshots.
 
-## Bounded audit, 2026-11-23 Asia/Shanghai
+## Bounded audit, 2026-11-30 Asia/Shanghai
+
+Frozen upstream main: [`c3207dbe6eb0661ace748393c407a5692f9ffd7f`](https://github.com/vllm-project/vllm-omni/commit/c3207dbe6eb0661ace748393c407a5692f9ffd7f)
+(`[Doc] Use --deploy-config in the MiniCPM-o 4.5 turn recipe`, #11324).
+The [delta from the 23 November pin](https://github.com/vllm-project/vllm-omni/compare/d43ccfac95effb191457895f74e93237ad7a66c6...c3207dbe6eb0661ace748393c407a5692f9ffd7f)
+contains 193 commits (`ahead_by=193`, `behind_by=0`, commit list not
+truncated). Every commit has a PR footer. The compare file list is capped at
+300 and is therefore incomplete. Only the canonical review-skill scoring path
+below was audited in depth. The other 192 merges were enumerated but not
+reviewed.
+
+Release inventory: 35 + empty page. Latest stable is still
+[v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0),
+resolving to `06a28821a7f72bdb436c3df656b10f67fded0846` (published 2026-11-22).
+[v0.34.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0rc1)
+is a prerelease. The [tag and this tip have diverged](https://github.com/vllm-project/vllm-omni/compare/06a28821a7f72bdb436c3df656b10f67fded0846...c3207dbe6eb0661ace748393c407a5692f9ffd7f)
+(main 375 ahead, 81 behind); confirm behavior on the target branch.
+
+### New source-discovery pointer: evidence-based review scoring
+
+[Merged #11141](https://github.com/vllm-project/vllm-omni/pull/11141)
+(`0357ef322ea3b5d641744c1e32cda097c6ad68a2`, 2026-11-26) adds an advisory
+numerical score that is used only when the user requests a score for the
+reviewed revision. It does not replace blocker or verdict rules, and it uses
+the same authorization and delivery rules as a normal review.
+
+The canonical [SKILL.md](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/SKILL.md)
+(Git blob `da9e0e0a2dd4eaeea346f62922158453500e922c`, exact-byte SHA-256
+`e8528375c5e5ed7f7bc6ebdf6abccb9fedc229203ce9c29eaf5e8aaf218e5d6e`)
+routes [review-score.md](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/references/checks/review-score.md)
+when a numerical score is requested
+([L105](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/SKILL.md#L105))
+and places that score after the findings
+([L238-L239](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/SKILL.md#L238-L239)).
+The new check (Git blob `3120877703b11ffca27ca69111296df76530d096`,
+exact-byte SHA-256
+`ba22afebc960acf51e0da794155d80119c2b1cf6fa06017cade163d9d76d52a3`)
+weights scope and intent 15, correctness and safety 25, validation 20, claim
+evidence 30, and simplicity 10. Ratings are 0–3, or `N/A` when a dimension
+is outside the change's scope. The total is
+`100 * sum(weight * rating) / (3 * sum(applicable weights))`, rounded to the
+nearest integer with halves up. Withhold the total if the snapshot is stale or
+a material portion of the diff could not be reviewed.
+
+Hard rules, applied first: claim evidence is 0/3 if any required output or
+benchmark artifact from the new
+[modality matrix](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/references/checks/perf-verification.md#L54-L77)
+is missing or inaccessible, even when hashes or metric summaries exist;
+simplicity is 0/3 if the diff adds or rewrites an explanatory code comment
+(license headers, shebangs, tool directives, and required docstrings are
+exempt).
+[perf-verification.md](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/references/checks/perf-verification.md)
+(Git blob `e90b477f6569f57f6ee86f6a939eb36af32a1121`, exact-byte SHA-256
+`7c3faec630c06635a14abed8c780a9cc7f8197c8640f8dadeb38b94d7f5b65f3`)
+adds that matrix and binds artifacts to revisions, checkpoint, input, seed,
+and runtime configuration.
+[general-checks.md](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/references/process/general-checks.md)
+(Git blob `6634054e1bfa7864391e89bc68a915c073ab6f86`, exact-byte SHA-256
+`a8f34cb2b3568456f6ca287c8ecb924c7438ad962019bf16cc4d1ddeb1334ebe`)
+requires removing explanatory comments added or rewritten by the diff
+([L26-L29](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/.claude/skills/review-pr/references/process/general-checks.md#L26-L29))
+and points scored reviews at the simplicity rule. The other review-pr
+references, including routing and execution, are byte-identical to the
+23 November pin.
+
+This is current-main guidance. On [v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)
+the canonical SKILL.md is still blob
+`96e9116e1c902e7197130d44fdfe9584ca1d4c34` (identical to the prior pin),
+`review-score.md` is absent, and the tagged perf-verification and
+general-checks blobs match the 23 November pin. Do not apply the scoring
+contract or the new artifact matrix when reviewing against the release tag.
+
+Also re-read at this tip, but not audited in depth:
+[AGENTS.md](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/AGENTS.md)
+via [#10928](https://github.com/vllm-project/vllm-omni/pull/10928) now points
+authors to the [design index](https://github.com/vllm-project/vllm-omni/blob/c3207dbe6eb0661ace748393c407a5692f9ffd7f/docs/design/index.md)
+before changing a documented subsystem (Git blob
+`0d8236351cb8b570feb7c6080fd94b7922f47c10`, exact-byte SHA-256
+`b49315e5deb2f08c881aee2bf89bd20be711906129247c5ab8318fff13994b40`);
+the tagged AGENTS.md remains blob `2cdf07dd33e098d8784d1607647e3d7cd3bf96c4`.
+[#11161](https://github.com/vllm-project/vllm-omni/pull/11161) adds
+`.claude/skills/inference-perf-optimization/`, a separate performance
+optimization skill rather than a second review checklist, and is also absent
+from v0.34.0.
+
+### Validation and limits
+
+Personal main baseline: `ec87c9c4719df2f3e7daa29caa5deccd1e4db369`.
+All 13 open skill PRs were enumerated (13 + empty page). PR6 remains at
+`68d7b38df04c382e9e51c9fde28428181d3bc5a8`; PR17 remains at
+`f01a5df38f337e65d80f420e6b22e0b30a5237af`. Their recorded 4- and 18-file
+scopes and heads are unchanged. Neither branch nor its human edits was changed.
+After 23 November this supplement lives under
+`skills/repository-maintenance/references/projects/vllm-omni/` following
+merged [#30](https://github.com/hsliuustc0106/hsliuustc0106-skills/pull/30);
+this pass does not restore the retired `skills/vllm-omni-review/` entrypoint.
+Only this supplement changes; canonical checklist, selection policy, quotas,
+review authority and routing installation remain unchanged. The offline suite
+passes 282 tests, including 37 Omni selection, corpus grounding/severity/routing
+and packaging checks. The two historical defect
+families/four bounded outcomes remain unchanged; no new calibration sample,
+reviewer accuracy or upstream test pass is claimed. No GPU, model inference,
+distributed runtime or live selection collector ran.
+
+## Previous bounded audit, 2026-11-23 Asia/Shanghai
 
 Frozen upstream main: [`d43ccfac95effb191457895f74e93237ad7a66c6`](https://github.com/vllm-project/vllm-omni/commit/d43ccfac95effb191457895f74e93237ad7a66c6)
 (`[Doc] Update vLLM-Omni WeChat QR code`, #10974).
