@@ -15,7 +15,113 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-11-24 Asia/Shanghai
+## Current bounded refresh, 2026-12-01 Asia/Shanghai
+
+[Source identities](audit-2026-12-01.json) pin the inspected main at
+[`87262baa67`](https://github.com/vllm-project/afd-plugin/commit/87262baa6760fe70a71761e394a4373207dab913).
+The comparison from November 24 lists 21 commits and 437 changed paths
+(`git diff`; GitHub's compare file list caps at 300); only the contracts
+below were audited. The latest published prerelease is
+[v0.34.0rc1](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1)
+at the same commit (published 09:54 AM Asia/Shanghai). There is no
+main-only delta at this tip. The GitHub Latest endpoint still excludes
+prereleases and returns v0.26.0rc1. The previous prerelease,
+[v0.32.0rc1](https://github.com/vllm-project/afd-plugin/releases/tag/v0.32.0rc1),
+is 71 commits behind. Do not apply these rules to an older review head or
+to v0.32.0rc1.
+
+- **vLLM 0.34 alignment.**
+  [#654](https://github.com/vllm-project/afd-plugin/pull/654) and
+  [#655](https://github.com/vllm-project/afd-plugin/pull/655) pin the
+  runtime extra, `TARGET_VLLM_VERSION`, CI image tag, and version
+  assertion to `0.34.0`. The installation table records vLLM
+  `62d4bc3c` and vLLM-Ascend
+  [`7dcdb690`](https://github.com/vllm-project/vllm-ascend/commit/7dcdb690caf879a17ab07382880d5773f5202e20),
+  with tested CANN `9.3.0` / torch `2.10.0+cpu` / torch-npu
+  `2.10.0.post7` and Triton Ascend `3.6.0.post2` / CAM `1.3.0`. The
+  recorded A3 environment is the Ubuntu 22.04 arm64 nightly from
+  [vLLM-Ascend build 45558867839](https://github.com/vllm-project/vllm-ascend/actions/runs/45558867839)
+  (`quay.io/ascend/vllm-ascend@sha256:daa1bc6a1d780b49678ba49fa7f296cdad3d8a16a1994784c02c4754a2d4d562`).
+  The canonical review-pr skill no longer quotes a stale 0.32 pin; use
+  the values at the reviewed head. The ACL graph hook lives in
+  `v1/worker/npu/mla_graph.py`; `compat/patches/npu/mla_graph.py` is
+  gone. A PR that moves a pin without the gate, CI image tag, docs, and
+  design pages together remains a finding.
+- **DeepEP M2N selectable transports.**
+  [#666](https://github.com/vllm-project/afd-plugin/pull/666) splits the
+  connector (stage plan, handshake, control plane) from a transport that
+  only moves rows. `connector_extra_config.transport` names the backend;
+  the registry default is `afdep`, and at this tip only
+  `AfdepCommTransport` is registered. The `afdep` extra is still
+  afdEP-comm v1.2.1. Inspect `transport.py` and `afdep_comm.py` together
+  with the connector, not a copied in-connector implementation. Prior
+  role and rank agreement, lane teardown before destroying the owned
+  transport group, and Weekly-not-Ready device evidence still apply; the
+  two four-H100 Weekly M2N jobs in `test-weekly.yml` are unchanged.
+- **GPU NVSHMEM building blocks are not a registered transport.**
+  [#634](https://github.com/vllm-project/afd-plugin/pull/634) (labeled
+  1/5) adds the `async_nvshmem` package and the opt-in `_C_gpu_async`
+  extension. Those modules are not in the M2N `TRANSPORTS` registry or
+  the connector factory. Host NVSHMEM unit tests are not M2N, Weekly, or
+  Ready evidence.
+- **NPU CAM async Mega (A5).**
+  [#603](https://github.com/vllm-project/afd-plugin/pull/603) adds
+  `CAMAsyncMegaAFDConnector` for DeepSeek-V4-Flash on A5. Construction
+  requires A5 with BF16 activations, role `DP x TP` equal to that role's
+  rank count, PP/CP=1, TP-aligned Attention token capacity, static FFN
+  EP without SP, eager ModelRunnerV2, async DP, and Attention-side
+  routing. Native DBO is Attention-only, with two Attention ubatches and
+  an unbatched FFN. The user guide states that only host unit tests have
+  run on the current 0.34 target; A5 build, accuracy, long-run
+  communication progress, and E2E qualification remain pending. The
+  retained `afd-dsv4-flash-mega-eager-2a2f` profile generates a
+  configuration; it is not device-acceptance evidence.
+- **Synchronous CAMP2P MXFP8 and native DBO.**
+  [#506](https://github.com/vllm-project/afd-plugin/pull/506) adds
+  `quant_mode=4` (E4M3 activation with an E8M0 MX scale) and native DBO
+  on the V2 path. DBO needs Attention DP > 1, exactly two microbatches,
+  and no speculative decoding; plain MLA graph+DBO still requires
+  `FULL_DECODE_ONLY`. Mode 4 is rejected unless every rank is on A5,
+  Attention and FFN rank counts match (1-32),
+  `compute_gate_on_attention` is true, at least three AIV cores are
+  present, the a2e operator accepts `x_scale` and `quant_mode`, and the
+  startup handshake agrees on the mode and routing-id budget. Upgrade
+  Attention and FFN together even for BF16: a mixed-version pair fails
+  the handshake with a communication timeout. The A5 MXFP8 4A4F E2E case
+  is a scenario definition, not a recorded passing device run.
+- **Qwen3 MoE construction and M2N Attention routing.**
+  [#624](https://github.com/vllm-project/afd-plugin/pull/624),
+  [#650](https://github.com/vllm-project/afd-plugin/pull/650), and
+  [#657](https://github.com/vllm-project/afd-plugin/pull/657) build the
+  Qwen3 MoE Attention block through vLLM's constructor and, with the
+  DeepEP M2N connector, run gate and top-k on Attention while FFN runs
+  only the routed experts. `Qwen3_5MoeForConditionalGeneration` is in
+  the Attention-routing architecture list. Follow the canonical
+  model-integration overlay at the reviewed head.
+- **Ready/Merge host tests were renamed with the afd_async operators.**
+  The L2/L3 Simple unit steps now select
+  `tests/npu/test_afd_async_{harness,performance,golden}.py` in place of
+  the former `test_async_cam_*` paths. The two Ready GitHub checks
+  remain `ready / Simple · Unit Test` and
+  `ready / E2E · DeepSeekV2-Lite · GPU V2`. Verify both actual steps at
+  the built commit.
+- **Retired DeepSeek-V2 Async CAM and DeepSeek-V3.2 NPU recipes.**
+  [#639](https://github.com/vllm-project/afd-plugin/pull/639) and
+  [#673](https://github.com/vllm-project/afd-plugin/pull/673) remove the
+  NPU DeepSeek-V2 Async CAM model modules and the DeepSeek-V3.2 NPU
+  recipe trees. Do not route reviews through those paths. On NPU,
+  DeepSeek V2 uses synchronous CAMP2P with the gate on FFN; DeepSeek V4
+  owns the supported Attention-side gates.
+
+The label catalog includes exact `high priority` and `ready`; none of the
+23 open upstream PRs carried `high priority` at inspection, so the
+personal daily selector has no candidates.
+
+No upstream tests or accelerators were run for this refresh. The existing
+network-free selector and historical corpus remain unchanged: two adjudicated
+defect/fix pairs, four correlated outcomes, not reviewer-accuracy measurements.
+
+## Historical bounded refresh, 2026-11-24 Asia/Shanghai
 
 [Source identities](audit-2026-11-24.json) pin the inspected main at
 [`6f2677c9`](https://github.com/vllm-project/afd-plugin/commit/6f2677c9fd81cebc89d525592d2766f6d52e36c2).
