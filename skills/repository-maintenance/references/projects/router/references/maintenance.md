@@ -1,4 +1,116 @@
-## Current bounded refresh, 2026-11-25 Asia/Shanghai
+## Current bounded refresh, 2026-12-02 Asia/Shanghai
+
+The [source manifest](audit-2026-12-02.json) inventories 26 commits and
+133 changed paths since the November 25 pin
+[8d4963c1](https://github.com/vllm-project/router/commit/8d4963c1699d0c53af5bdb665d47b6dbe6a8c166).
+This is a **partial source audit** of
+[Router main](https://github.com/vllm-project/router/commit/3b8c415c064c6f72b185a25c8dd731b4ae133354).
+The latest published release is
+[v0.1.18](https://github.com/vllm-project/router/releases/tag/v0.1.18)
+at [c3a2c64c](https://github.com/vllm-project/router/commit/c3a2c64cbd5eeeef31c79f681757d6f2262b1d8e)
+(published 6:32 PM Asia/Shanghai on 30 November). Twenty-four of those
+commits are in the release. Main is 2 commits ahead:
+[#555](https://github.com/vllm-project/router/pull/555) (runtime
+architecture diagram) and
+[#615](https://github.com/vllm-project/router/pull/615) (PD
+disaggregated router-policy performance cases). The contracts below
+are in v0.1.18 unless marked main-only. The prior seven unchanged main
+source pins and the draft skill pin were re-hashed; seven existing main
+pins have new exact-byte hashes at this tip; five new exact-byte pins
+were added.
+
+- [#517](https://github.com/vllm-project/router/pull/517) adds documented
+  layout profiles for GPU HY4 Flash (vLLM `0.34.1rc0` or later,
+  `tencent/Hy4-flash-FP8` or `tencent/Hy4-flash`) and Ascend A5 HY4
+  Flash (the vLLM-Ascend recipe image). Sparse MLA and indexer groups
+  use a full-prefix lookup with an explicit `tokens_per_state` ratio;
+  do not treat the listed JSON as hardware acceptance. P/D for the A5
+  profile documents `--kv-connector mooncake-v2` with vLLM-Ascend
+  `MooncakeConnectorV2` in pull mode. HTTP render scoring may need
+  `--enable-scale-out` on the worker. These pins are documentation
+  and layout source, not a run we executed.
+  [GPU HY4 profile](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/docs/load_balancing/kv_aware.md#L295) and the [A5 HY4 profile](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/docs/load_balancing/kv_aware.md#L519-L536).
+- [#514](https://github.com/vllm-project/router/pull/514) can refuse a
+  layout at worker registration when the reported hash algorithm
+  disagrees with the expected one. A matching string is not proof that
+  prefix reuse was verified on a live engine.
+  [Hash mismatch helper](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/src/kv_index/layout/capabilities.rs#L81).
+- [#622](https://github.com/vllm-project/router/pull/622) restructures
+  replay and live application through batch helpers, including
+  `reset_and_try_publish_from_live_batch`. The strict-recovery guard
+  is unchanged in substance: after replay budget exhaustion, a fresh
+  live connection is not itself strict-recovery proof; the strict path
+  requires a worker-local clear before it resumes, and a live
+  reconnect without a clear is `InvalidState`. Do not infer a general
+  snapshot protocol or hardware recovery qualification.
+  [Strict live re-entry](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/src/kv_index/source/events/event_stream.rs#L164-L173).
+- [#592](https://github.com/vllm-project/router/pull/592) adds text-prompt
+  support for regular gRPC `/v1/completions` through
+  `EngineFrontend::prepare_completions`. Text is tokenized once
+  outside policy and retry; `add_special_tokens` defaults to true
+  (L0 applies; L1 prefix reuse only when it is false); an empty encode
+  is a client 400. The HTTP route still serves one sequence and rejects
+  a batch with 400; prepare may return one request per prompt in a
+  batch, but fanning out is documented as Stage 3 and is not claimed
+  here. The gRPC P/D route does not call this path; it still lowers
+  through token-id-only `prepare_grpc_completion` and
+  `prepare_token_ids`. This updates the November 25 #563 note for the
+  regular gRPC pool only; do not infer P/D text-prompt support from
+  those tests.
+  [Regular completions prepare](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/src/backend/frontend.rs#L200-L215).
+- [#636](https://github.com/vllm-project/router/pull/636) recognizes
+  DeepSeek Harness headers when `program_scheduling_enable_key` is
+  `auto`. `x-deepseek-harness-session-id` is Program/session
+  identity; `x-deepseek-harness-user-id` may be sent but is not part
+  of Program identity. Recognized schemas are not mixed. The DSH
+  session header enables Program scheduling under `auto` and
+  KV-aware affinity; standalone sticky, consistent-hash, and
+  rendezvous-hash policies do not consume it. Canonical
+  `vllm_xargs.agentic_context` still has precedence.
+  [Compatibility identity](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/docs/program_scheduling/program-scheduling.md#L288).
+- [#568](https://github.com/vllm-project/router/pull/568) adds
+  `.agents/skills/program-ttl-tuning/SKILL.md` on main and in
+  v0.1.18. It is a tuning procedure for Program scheduling and
+  Progress-TTL on the internal-DP path and explicitly does not apply
+  to PD-disaggregated deployments. It is not a substitute for the
+  repository-owned review-pr skill, which remains only on draft #336.
+  [Tuning skill scope](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/.agents/skills/program-ttl-tuning/SKILL.md#L70).
+- [#581](https://github.com/vllm-project/router/pull/581) can send a
+  configured Bearer key on trusted P/D worker health checks to
+  startup, runtime, and dynamically added workers; with no key, no
+  `Authorization` header is sent. The pinned tests sit behind the
+  `cpu` and `ready` features and were not executed in this audit.
+  [Health-auth tests](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/tests/worker_health_auth.rs#L121).
+- [#615](https://github.com/vllm-project/router/pull/615) is
+  **main-only**. It adds PD-disaggregated router_policy performance
+  scenarios and updates the merged cases. The six named scenarios are
+  `pd_merge_cache_aware`, `pd_merge_kv_aware`,
+  `pd_merge_kv_aware_affinity` (c8) and `pd_disagg_cache_aware`,
+  `pd_disagg_kv_aware`, `pd_disagg_round_robin` (c6). The README
+  states that the 180-minute PD budget is provisional until measured
+  on the four-L4 lane, and that the scenario module runs through
+  nightly GPU replay jobs. This pin is test and harness source at the
+  main tip, not a performance result we ran, and these bytes are not
+  in v0.1.18.
+  [Scenario module](https://github.com/vllm-project/router/blob/3b8c415c064c6f72b185a25c8dd731b4ae133354/tests/python/e2e/perf/router_policy/test_router_policy_scenarios.py).
+- [#555](https://github.com/vllm-project/router/pull/555) is
+  **main-only**. It adds the runtime architecture diagram under
+  `docs/assets/`. This audit treats it as docs-only and does not
+  derive a production behavior contract from the image.
+
+The canonical skill and root `AGENTS.md` remain absent from main;
+[PR336](https://github.com/vllm-project/router/pull/336) is still an open draft
+at `3fa8e31e`, pinned separately. None of the 13 open personal-skills
+proposals, including #6 and #17, overlaps these Router reference and
+test paths. Heads of #6 and #17 are unchanged (`68d7b38` / `f01a5df`).
+The catalog still has both `High Priority` and `ready`; no open
+router PRs have `High Priority`, so none satisfy both. The selector
+and delivery checkpoint are unchanged. The existing corpus remains two
+historical defect families and four correlated outcomes, not
+independent accuracy samples. No new adjudications, Rust/runtime runs,
+hardware acceptance, or performance results are claimed.
+
+## Historical bounded refresh, 2026-11-25 Asia/Shanghai
 
 The [source manifest](audit-2026-11-25.json) is a **same-day tip refresh**
 after the midnight pin

@@ -226,7 +226,7 @@ class PackagingTests(unittest.TestCase):
             subprocess.run(command, check=True, capture_output=True)
             subprocess.run(command, check=True, capture_output=True)
             installed = Path(target) / "skills/repository-maintenance/references/projects/router"
-            for relative in ("scripts/select_daily.py", "references/maintenance.md", "references/adjudicated-cases.json", "references/audit-2026-10-21.json", "references/audit-2026-10-28.json", "references/audit-2026-11-04.json", "references/audit-2026-11-11.json", "references/audit-2026-11-18.json", "references/audit-2026-11-25.json"):
+            for relative in ("scripts/select_daily.py", "references/maintenance.md", "references/adjudicated-cases.json", "references/audit-2026-10-21.json", "references/audit-2026-10-28.json", "references/audit-2026-11-04.json", "references/audit-2026-11-11.json", "references/audit-2026-11-18.json", "references/audit-2026-11-25.json", "references/audit-2026-12-02.json"):
                 self.assertEqual((installed / relative).read_bytes(), (SKILL / relative).read_bytes())
             result = subprocess.run(["python3", str(installed / "scripts/select_daily.py")],
                                     input=json.dumps(snapshot()), text=True, capture_output=True)
@@ -374,6 +374,56 @@ class EvidenceTests(unittest.TestCase):
             path = source["path"]
             ref = canonical["head"] if path == canonical["path"] else data["main"]
             self.assertEqual(source["commit"], ref)
+            self.assertEqual(source["url"], f"https://github.com/{daily.REPOSITORY}/blob/{ref}/{path}")
+
+    def test_december_02_audit_pins_release_and_main_only_sources(self):
+        prior = json.loads((SKILL / "references/audit-2026-11-25.json").read_text())
+        data = json.loads((SKILL / "references/audit-2026-12-02.json").read_text())
+        self.assertEqual(data["repository"], daily.REPOSITORY)
+        self.assertEqual(data["previous_audit"], prior["main"])
+        self.assertEqual(data["main"], "3b8c415c064c6f72b185a25c8dd731b4ae133354")
+        self.assertEqual(data["release"]["tag"], "v0.1.18")
+        self.assertEqual(data["release"]["commit"], "c3a2c64cbd5eeeef31c79f681757d6f2262b1d8e")
+        self.assertEqual(data["release"]["main_commits_after_release"], 2)
+        self.assertNotEqual(data["main"], data["release"]["commit"])
+        self.assertEqual(data["commits_since_previous_audit"], 26)
+        self.assertEqual(len(data["commits"]), data["commits_since_previous_audit"])
+        self.assertEqual(data["commits"][0]["sha"], data["main"])
+        self.assertEqual(len(set(data["changed_paths"])), 133)
+        self.assertIn("Partial source audit", data["coverage"])
+        self.assertIn("v0.1.18", data["coverage"])
+        self.assertIn("main is 2 commits ahead", data["coverage"])
+        canonical = data["canonical"]
+        self.assertTrue(canonical["draft"])
+        self.assertFalse(canonical["on_main"])
+        self.assertEqual(canonical["head"], prior["canonical"]["head"])
+        self.assertFalse(data["selection_policy_changed"])
+        self.assertFalse(data["live_review_checkpoint_advanced"])
+        self.assertEqual(data["sample_size"]["new_adjudicated_outcomes"], 0)
+        self.assertEqual(data["sample_size"]["current_main_sources_rehashed_unchanged"], 7)
+        self.assertEqual(data["sample_size"]["current_main_sources_rehashed_changed"], 7)
+        self.assertEqual(data["sample_size"]["new_sources_pinned"], 5)
+        self.assertEqual(data["sample_size"]["main_only_new_sources"], 1)
+        self.assertEqual(data["sample_size"]["current_main_and_draft_sources_total"], 20)
+        paths = [source["path"] for source in data["sources"]]
+        self.assertEqual(len(paths), 20)
+        self.assertEqual(len(paths), len(set(paths)))
+        for required in (".agents/skills/program-ttl-tuning/SKILL.md",
+                         "src/backend/frontend.rs",
+                         "tests/rust/grpc_completion_frontend.rs",
+                         "tests/python/e2e/perf/router_policy/test_router_policy_scenarios.py",
+                         "tests/worker_health_auth.rs"):
+            self.assertIn(required, paths)
+        self.assertEqual(data["overlap_check"]["pr_6"], "68d7b38df04c382e9e51c9fde28428181d3bc5a8")
+        self.assertEqual(data["overlap_check"]["pr_17"], "f01a5df38f337e65d80f420e6b22e0b30a5237af")
+        self.assertFalse(data["overlap_check"]["router_path_overlap"])
+        for source in data["sources"]:
+            path = source["path"]
+            ref = canonical["head"] if path == canonical["path"] else data["main"]
+            self.assertEqual(source["commit"], ref)
+            self.assertRegex(source["git_blob_sha"], r"^[0-9a-f]{40}$")
+            self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
+            self.assertGreater(source["bytes"], 0)
             self.assertEqual(source["url"], f"https://github.com/{daily.REPOSITORY}/blob/{ref}/{path}")
 
     def test_november_audit_pins_new_pd_completion_and_ci_sources(self):
