@@ -17,7 +17,166 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_sciencediscovery_daily.py` for executable normalized snapshots.
 
-## Current bounded audit, 2026-11-26 Asia/Shanghai
+## Current bounded audit, 2026-12-03 Asia/Shanghai
+
+This Thursday-morning refresh (~10:20 Asia/Shanghai) supersedes the November 26
+routing below. The historical case pins and personal exact-label queue are
+unchanged.
+
+- Skills main before this change: `c82bcf51b184ab87920090e50be6baa607ef2b0f`.
+  [ScienceDiscovery main](https://github.com/openJiuwen-ai/sciencediscovery/commit/1e733b87ffe99f976a850f59c74027287f802409):
+  `1e733b87ffe99f976a850f59c74027287f802409`
+  (`fix(desktop): refresh the account session before a run`, committer date
+  2026-12-03T01:44:41Z / 2026-12-03 09:44 AM Asia/Shanghai).
+  Git tree inventory from the November 26 audited pin
+  `991ba2cc5d33fd9ac49f6b1289c8db156e4cc837` enumerated 371 new commits and
+  870 changed paths (190 added, 76 removed, 604 content-changed). This is a
+  complete path inventory and a partial semantic audit of CI, review routing,
+  releases, and the personal queue, not a review of those product changes.
+- Root AGENTS.md and the configured canonical review entrypoint
+  `.agents/skills/sciencediscovery-review/SKILL.md` are still absent at this
+  pin. [Source PR 231](https://github.com/openJiuwen-ai/sciencediscovery/pull/231)
+  remains closed without merge (`draft=true`, `merged=false`, recorded head
+  `1a12b6e50369d00ae17c3161c5d1c3bc3b0ad15c`); the head ref
+  `codex/repository-review-skill-20261001` still returns 404. `.agents/skills`
+  still contains only `ci`, `create-github-pr`, `deploy`, `e2e-testing`,
+  `frontend-quality`, `gitcode`, and `github`. Do not revive PR 231 or use a
+  CI/development skill as the project review checklist. This pass does not
+  edit `sources.json`, which still lists PR 231 as `proposed_source`.
+  Source-contract maintenance and an offline queue check do not unblock a
+  product PR review.
+- Latest stable is now [v0.4.0](https://github.com/openJiuwen-ai/sciencediscovery/releases/tag/v0.4.0),
+  published 2026-11-30T18:34:10Z / 2026-12-01 02:34 AM Asia/Shanghai. The tag
+  peels to `44d09cd6a10414e6a5a9d85aa68fef8f5a91e45e` on `releases/v0.4.0`
+  and is an ancestor of this tip (0 release-only, 66 main-only commits). The
+  application package version is `0.4.0` on both the released pin and this
+  tip. Prerelease [v0.4.0-rc1](https://github.com/openJiuwen-ai/sciencediscovery/releases/tag/v0.4.0-rc1)
+  remains published. The 66 main-only commits after the GA tag are not
+  released evidence. Manual release dispatch
+  [46427300169](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/46427300169)
+  completed successfully on the exact v0.4.0 SHA, and "Publish the release"
+  was skipped, consistent with dispatch validating but not publishing. The
+  GitHub Release exists. The later tag-push workflow
+  [46485794584](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/46485794584)
+  on `v0.4.0` / `44d09cd6` concluded `failure` (attempt 2, completed
+  2026-12-01T11:01:03Z / 2026-12-01 07:01 PM Asia/Shanghai). Job-level
+  reasons were not enumerated in this pass after GitHub 503 responses; do
+  not treat that failed run as the publication receipt, and do not invent a
+  failure cause.
+- Public API catalog: 60 labels and 109 open PRs; label listing was one
+  page (`per_page=100`), and the open-PR search reported
+  `total_count=109` with `incomplete_results=false`. The exact `ready`
+  label exists, but neither `high priority` nor `high-priority` exists.
+  The two open `priority/major` items (PR 1767, PR 1656) are not eligible.
+  No review, queue reservation, label, or user-facing PR action.
+- Inspected the 13 open skills-repo PRs; all remain at their November 19
+  heads, none modifies this overlay, and none was retargeted since the
+  November 26 audit. PR 6 and PR 17 remain open at those pins, untouched.
+
+### Read CI by event, then by actual job and artifact
+
+Use the exact [policy](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.ci/tier-policy.mjs)
+and [workflow](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.github/workflows/ci.yml),
+not a static tier table. CI policy, `ci.yml`, Nightly, and package
+workflows changed since the November 26 pin; [release.yml](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.github/workflows/release.yml)
+and [version policy](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.ci/release-version.mjs)
+are unchanged (zero commits since that pin). The 60 local Node CI-policy
+fixtures previously verified at the November 26 pin were not re-executed
+against these changed files.
+
+- Ordinary PRs still require policy, L1, UT, ST, Linux binary and Docker;
+  changed paths can additionally select Web UI-ST/mock shards and Desktop
+  mocked specs. Changes to shared desktop harness files select all mocked
+  desktop specs. Real E2E and both installers remain outside ordinary PR
+  coverage. Explicit docs-only routing is a separate exception, not a
+  product pass.
+- Merge-group runs still require full mocked web/desktop coverage and L3
+  real E2E, with no installer jobs. The updated policy can route trusted
+  merge-group UT and L2 shards to self-hosted runners when
+  `CI_SELF_HOSTED_MERGE_QUEUE` is true; that is runner routing, not added
+  installer or L4/L5 coverage. [Run 47014131534](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/47014131534)
+  on the exact audited commit reports L1, UT, ST, Coverage, Desktop UI-ST,
+  the five mocked L2 shards, L3 real E2E (basic, desktop smoke, and Account
+  for real cases), and merge-gate successful, but the macOS/Windows
+  installers, Linux binary, Docker image, and L4/L5 real jobs skipped.
+  This is not installed-release or Windows recovery evidence.
+- Daily and release still require Linux, Docker and both desktop installers
+  as well as scheduled real coverage. Default macOS packaging still runs an
+  ad-hoc packed-app launch with a hang-only perf smoke
+  (`SD_PERF_SMOKE_ARGS=--hang-only`), not the performance regression judge
+  and not a signed or notarized DMG. Signed+notarized mode is only the
+  opt-in package profile `macos-signed`. Windows packaging now uses
+  `scripts/package-sd-windows.sh dist --force`. The Verify step runs on the
+  windows-desktop job and checks that the sole matching EXE exists, is
+  nonempty, and that the bundled Python `BUILD` matches
+  `.ci/windows-packaging-python.json`. It does not install or launch the
+  EXE. Match an actual runtime receipt to the installed artifact and build
+  before judging native recovery.
+- [Package](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.github/workflows/package.yml)
+  remains a distinct on-demand profile: `linux-windows`, `macos`,
+  `macos-signed`, or `all` select their named packaging jobs and leave
+  product test tiers inactive. The workflow now passes `secrets: inherit`
+  so the signed profile can read the signing secrets. [Release](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.github/workflows/release.yml)
+  manual dispatch still validates but does not publish; a matching tag push
+  can create a draft after the gate, reusing checked build artifacts. See
+  the v0.4.0 gate and tag-push runs recorded above; they apply to the
+  released SHA, not this tip.
+- [Nightly](https://github.com/openJiuwen-ai/sciencediscovery/blob/1e733b87ffe99f976a850f59c74027287f802409/.github/workflows/nightly.yml)
+  dispatch runs normally; the scheduled fallback first looks for a successful
+  dispatch on the same branch since the latest 16:00 UTC boundary. A green
+  guarded fallback can skip the gate. An API error fails the guard rather
+  than proving no dispatch existed. No Nightly ran on the exact tip.
+  Scheduled [run 46894773373](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/46894773373)
+  on parent `89c380ead41accff1bf2465bf81e0bfbf941b255` completed
+  successfully but skipped Stamp, Gate, and Report after the dispatch
+  guard. That green fallback is not gate evidence. Dispatch
+  [run 46922569243](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/46922569243)
+  on the same parent completed successfully and ran the gate: Linux
+  binaries, Docker, both desktop installers, L4/L5 real E2E (basic and
+  research-1 through research-13), Account for real cases, merge-gate, and
+  Report succeeded; L3 real E2E and L3 Desktop real smoke were skipped.
+  That dispatch is parent-commit evidence and does not cover the
+  session-refresh commit on this tip.
+- Version policy still reads the application package version. In PR runs,
+  inspect the tested synthetic merge's first parent, not a potentially stale
+  event base, and verify its second parent is the event PR head.
+
+These notes are not product UT/ST/E2E, Windows acceptance, remote CI
+qualification, or live-model tests. The two historical defect families /
+four outcomes remain calibration only, not an accuracy estimate.
+
+### Validation and limits for this refresh
+
+The unchanged selector retains exact-label, pagination/error-as-unknown,
+old-PR/new-head, stale-head and cross-policy deduplication fixtures. The two
+historical defect families / four adjudicated outcomes remain bounded P2 and
+fixed-clean cases, not whole-PR approval or an accuracy estimate. LICENSE
+bytes still match main tip (SHA-256
+`c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851`). No
+adjudicated-case pins changed.
+
+Validation of this Thursday-morning refresh: all 283 personal-repository
+tests passed, including 36 focused ScienceDiscovery selection/evidence/install
+tests. Frontmatter for all 14 skill entrypoints, scoped local links in this
+skill, immutable source paths and case pins, LICENSE SHA-256, installation
+routing via the plugin `./skills/` glob and `scripts/sync-project.sh` (covered
+by the existing installer tests), script syntax (`select_daily.py`,
+`replay_cases.mjs`) and `git diff --check` passed. Optional
+`replay_cases.mjs` still requires a checkout that already contains the pinned
+Git objects; it was syntax-checked here under Node 22.21.0 and not
+re-executed against a product checkout in this pass. No source-owned checklist
+was copied into the supplement.
+
+The source record is partial. No full application UT/ST/E2E, live models,
+scientific validation, Docker/binary qualification, sandbox changes or remote
+research were run by this maintenance pass. Upstream CI and Nightly results
+above are cited only as dated job evidence. The offline selector trusts
+verified collector flags; it does not fetch pages, prove ancestry, serialize
+deliveries or establish remote freshness. Unknown API results are blockers,
+never successful empties. Source-level adjudication does not measure reviewer
+accuracy, precision or recall.
+
+## Historical bounded audit, 2026-11-26 Asia/Shanghai
 
 This Thursday-morning refresh (~10:20 Asia/Shanghai) supersedes the same-day
 00:04 pin at `645dc7ba` and the November 19 routing below. The historical
