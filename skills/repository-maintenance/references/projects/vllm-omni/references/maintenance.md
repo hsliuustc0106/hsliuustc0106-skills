@@ -18,7 +18,43 @@ Validate delivered repository identities as owner/name and compare them
 case-insensitively; malformed identities are unknown, not another repository.
 See `tests/test_omni_daily.py` for executable normalized snapshots.
 
-## Bounded audit, 2026-11-30 Asia/Shanghai
+## Bounded audit, 2026-12-07 Asia/Shanghai
+
+Frozen [upstream main](https://github.com/vllm-project/vllm-omni/commit/17e2de27fdd66ebf923622446fce1e12a8d245b1).
+The [compare from the previous pin](https://github.com/vllm-project/vllm-omni/compare/c3207dbe6eb0661ace748393c407a5692f9ffd7f...17e2de27fdd66ebf923622446fce1e12a8d245b1)
+reports 105 commits ahead and none behind; GitHub caps changed files at 300.
+This pass sampled two merged change paths, not the full comparison. Continue
+to load the target revision's [canonical review skill](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/.claude/skills/review-pr/SKILL.md).
+
+- **Check the launch profile against the target tree.** After [#11326](https://github.com/vllm-project/vllm-omni/pull/11326),
+  the [unsuffixed Qwen3-Omni duplex profile on main](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/vllm_omni/deploy/qwen3_omni_duplex.yaml)
+  uses the native data plane and inherits the unsuffixed turn profile. On
+  [stable v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0),
+  the [same filename](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/deploy/qwen3_omni_duplex.yaml)
+  still pins V1, and the [V2 profile has a suffix](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/deploy/qwen3_omni_duplex_mrv2.yaml).
+  Resolve both the launch argument and any relative `base_config` before
+  accepting an example or validation claim; do not backport filename changes
+  from main by search and replace.
+- **Distinguish startup from a serving assertion.** [#11660](https://github.com/vllm-project/vllm-omni/pull/11660)
+  feeds the configured timeout through both headless CLI paths into the
+  [deployment-ID poll](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/vllm_omni/engine/stage_engine_startup.py#L813-L841),
+  with a 300-second fallback in the helper. The
+  [mocked CPU test](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/tests/engine/test_headless_deployment_id_timeout.py)
+  checks argument routing, poll budget and cleanup, not cold model startup.
+  On the pre-fix [WebSocket shard](https://buildkite.com/vllm/vllm-omni/builds/21842#01a24b8c-0df8-4982-8072-fc66f99d6c98),
+  the fixture supplied 600 seconds, but the headless stage timed out in setup
+  before any realtime assertion. A green [PR Ready gate](https://buildkite.com/vllm/vllm-omni/builds/21847)
+  did not select that H100 shard or the SHM leak job. For a recovery claim,
+  require results from the affected cold-start jobs at the candidate revision;
+  a stack failure before a job starts establishes neither pass nor regression.
+
+This is a source and hosted-log audit, not an accelerator rerun or new
+adjudicated benchmark. Selection, deduplication, corpus and routing are
+unchanged. Open skills PRs [#6](https://github.com/hsliuustc0106/hsliuustc0106-skills/pull/6)
+and [#17](https://github.com/hsliuustc0106/hsliuustc0106-skills/pull/17)
+remain untouched; neither changes this overlay.
+
+## Previous bounded audit, 2026-11-30 Asia/Shanghai
 
 Frozen upstream main: [`c3207dbe6eb0661ace748393c407a5692f9ffd7f`](https://github.com/vllm-project/vllm-omni/commit/c3207dbe6eb0661ace748393c407a5692f9ffd7f)
 (`[Doc] Use --deploy-config in the MiniCPM-o 4.5 turn recipe`, #11324).
