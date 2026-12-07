@@ -15,7 +15,63 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-01 Asia/Shanghai
+## Current bounded refresh, 2026-12-08 Asia/Shanghai
+
+[Source identities](audit-2026-12-08.json) pin main at
+[`5b2242d`](https://github.com/vllm-project/afd-plugin/commit/5b2242d65df15d3a8f060b3f635b0dedb3084c17).
+Main is 25 commits and 196 changed paths beyond the latest published
+[v0.34.0rc1 prerelease](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1).
+The following checks are targeted and main-only. GitHub's Latest endpoint
+still returns v0.26.0rc1; don't infer release coverage from main.
+
+- **Review routing moved to branch-local design contracts.**
+  [#712](https://github.com/vllm-project/afd-plugin/pull/712) and
+  [#714](https://github.com/vllm-project/afd-plugin/pull/714) make the
+  canonical skill route production paths through the frozen
+  `docs/design/module/index.md`, its module pages, and each page's
+  `validation_paths` and `upstream_refs`. Prior audit paths below are dated
+  evidence, not current routing instructions. Read the canonical
+  execution/safety and evidence references at the reviewed revision.
+- **DeepEP M2N CUDA standalone FFN is now a supported recipe path.**
+  [#692](https://github.com/vllm-project/afd-plugin/pull/692) selects
+  `FFN_LAUNCH=faas` by default in the shared DeepEP M2N launcher;
+  `worker` keeps the former `vllm serve` path. The service needs FFN TP=1,
+  even expert placement and a registered routed-experts model. BF16 uses
+  `payload_format: bf16`; supported block-FP8 (128×128) uses
+  `fp8_block128_fp32` ([#698](https://github.com/vllm-project/afd-plugin/pull/698)).
+  Review payload agreement where the connector parses it, not a
+  second service-side check removed in
+  [#717](https://github.com/vllm-project/afd-plugin/pull/717).
+  Distinguish the FFN-only EP world from the shared M2N world. FFN
+  readiness proves it is paired and receiving, not that Attention's
+  graph is ready for traffic. Check an actual request after Attention
+  health, then coordinated shutdown and resource release. A healthy
+  isolated FFN is not a two-role acceptance result.
+- **Weekly has separate Worker and service evidence.**
+  [#708](https://github.com/vllm-project/afd-plugin/pull/708) wires three
+  four-H100 Weekly steps: combined M2N/FFN device tests with `-m gpu`, and
+  separate Qwen3 MoE 2A2F graph+DBO E2E cases for Worker and service.
+  Verify the named step, exact built revision, selected cases, skips,
+  role-specific outputs and teardown. Ready or a rendered YAML does not
+  substitute for Weekly; one role implementation is not evidence for
+  its twin. No current green Weekly result was verified in this audit.
+- **Transport and NPU boundaries.**
+  [#706](https://github.com/vllm-project/afd-plugin/pull/706) pins afdEP-comm
+  v1.3.1; the DeepEP M2N registry still exposes only `afdep`.
+  [#635](https://github.com/vllm-project/afd-plugin/pull/635) advances the
+  separate GPU async NVSHMEM path, not registration in that transport
+  table. [#693](https://github.com/vllm-project/afd-plugin/pull/693)
+  documents DeepSeek V4.1 NPU text-only support with synchronous CAMP2P
+  and gating on FFN; its A5 4A4F eager/graph smoke does not prove
+  numerical parity or Async CAM layered support.
+
+The label catalog still contains exact `high priority` and `ready`.
+None of the 14 open PRs carries `high priority`. Selector behavior and
+the two historical defect/fix pairs (four correlated outcomes) are
+unchanged. No upstream tests, accelerator runs, or accuracy measurements
+were performed for this refresh.
+
+## Historical bounded refresh, 2026-12-01 Asia/Shanghai
 
 [Source identities](audit-2026-12-01.json) pin the inspected main at
 [`87262baa67`](https://github.com/vllm-project/afd-plugin/commit/87262baa6760fe70a71761e394a4373207dab913).
