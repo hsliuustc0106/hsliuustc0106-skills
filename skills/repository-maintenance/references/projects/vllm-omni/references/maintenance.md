@@ -20,14 +20,32 @@ See `tests/test_omni_daily.py` for executable normalized snapshots.
 
 ## Bounded audit, 2026-12-07 Asia/Shanghai
 
-Frozen [upstream main](https://github.com/vllm-project/vllm-omni/commit/17e2de27fdd66ebf923622446fce1e12a8d245b1).
-The [compare from the previous pin](https://github.com/vllm-project/vllm-omni/compare/c3207dbe6eb0661ace748393c407a5692f9ffd7f...17e2de27fdd66ebf923622446fce1e12a8d245b1)
-reports 105 commits ahead and none behind; GitHub caps changed files at 300.
-This pass sampled two merged change paths, not the full comparison. Continue
-to load the target revision's [canonical review skill](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/.claude/skills/review-pr/SKILL.md).
+Frozen [upstream main](https://github.com/vllm-project/vllm-omni/commit/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4)
+(`[Doc] Update vLLM-Omni WeChat QR code`, #11760).
+The [compare from the previous pin](https://github.com/vllm-project/vllm-omni/compare/c3207dbe6eb0661ace748393c407a5692f9ffd7f...5652e9b0fc94d62315d604cf812d77dfa4c8a7a4)
+reports 106 commits ahead and none behind (`ahead_by=106`, `behind_by=0`).
+GitHub caps changed files at 300. This scheduled pass audited four merged
+change paths in depth, not the full comparison. An earlier same-day snapshot
+had frozen [`17e2de27fdd66ebf923622446fce1e12a8d245b1`](https://github.com/vllm-project/vllm-omni/commit/17e2de27fdd66ebf923622446fce1e12a8d245b1)
+after 105 of those commits and recorded the two deployment and startup paths
+below. The remaining commit, #11760, only replaces `docs/assets/WeChat.jpg`.
+Continue to load the target revision's
+[canonical review skill](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/.claude/skills/review-pr/SKILL.md).
+That file is byte-identical to the 30 November pin (Git blob
+`da9e0e0a2dd4eaeea346f62922158453500e922c`, exact-byte SHA-256
+`e8528375c5e5ed7f7bc6ebdf6abccb9fedc229203ce9c29eaf5e8aaf218e5d6e`),
+including `review-score.md`. On
+[stable v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)
+the same path still lacks `review-score.md`.
+
+Latest stable is still
+[v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0),
+resolving to `06a28821a7f72bdb436c3df656b10f67fded0846` (published 2026-11-22).
+The [tag and this tip have diverged](https://github.com/vllm-project/vllm-omni/compare/06a28821a7f72bdb436c3df656b10f67fded0846...5652e9b0fc94d62315d604cf812d77dfa4c8a7a4)
+(main 481 ahead, 81 behind); confirm behavior on the target branch.
 
 - **Check the launch profile against the target tree.** After [#11326](https://github.com/vllm-project/vllm-omni/pull/11326),
-  the [unsuffixed Qwen3-Omni duplex profile on main](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/vllm_omni/deploy/qwen3_omni_duplex.yaml)
+  the [unsuffixed Qwen3-Omni duplex profile on main](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/vllm_omni/deploy/qwen3_omni_duplex.yaml)
   uses the native data plane and inherits the unsuffixed turn profile. On
   [stable v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0),
   the [same filename](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/deploy/qwen3_omni_duplex.yaml)
@@ -37,9 +55,9 @@ to load the target revision's [canonical review skill](https://github.com/vllm-p
   from main by search and replace.
 - **Distinguish startup from a serving assertion.** [#11660](https://github.com/vllm-project/vllm-omni/pull/11660)
   feeds the configured timeout through both headless CLI paths into the
-  [deployment-ID poll](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/vllm_omni/engine/stage_engine_startup.py#L813-L841),
+  [deployment-ID poll](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/vllm_omni/engine/stage_engine_startup.py#L813-L841),
   with a 300-second fallback in the helper. The
-  [mocked CPU test](https://github.com/vllm-project/vllm-omni/blob/17e2de27fdd66ebf923622446fce1e12a8d245b1/tests/engine/test_headless_deployment_id_timeout.py)
+  [mocked CPU test](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/tests/engine/test_headless_deployment_id_timeout.py)
   checks argument routing, poll budget and cleanup, not cold model startup.
   On the pre-fix [WebSocket shard](https://buildkite.com/vllm/vllm-omni/builds/21842#01a24b8c-0df8-4982-8072-fc66f99d6c98),
   the fixture supplied 600 seconds, but the headless stage timed out in setup
@@ -47,6 +65,71 @@ to load the target revision's [canonical review skill](https://github.com/vllm-p
   did not select that H100 shard or the SHM leak job. For a recovery claim,
   require results from the affected cold-start jobs at the candidate revision;
   a stack failure before a job starts establishes neither pass nor regression.
+- **Treat the 80/100 score as an author precheck gate, not a reviewer rubric change.**
+  After [#11406](https://github.com/vllm-project/vllm-omni/pull/11406)
+  (`3a8a9ea9047387977385ec8c3121b00776f156cd`, 2026-11-30),
+  [AGENTS.md](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/AGENTS.md)
+  (Git blob `f4248305bfddb892e323d38428b9e3ae9da7204a`, exact-byte SHA-256
+  `c19fe5a335373a13286410d411707abaa63588f2a291f1e39ca8dfda94547b75`)
+  points `precheck-pr` at author checks and AI-authored PR submission. The
+  [PR template](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/.github/PULL_REQUEST_TEMPLATE.md#L45)
+  (Git blob `bbd8febe24b084ed5dd0ae1b885b8a9ec6c145ea`) and
+  [docs/contributing/README.md](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/docs/contributing/README.md#L253)
+  (Git blob `5a3d2a37d0f7109fea4f7bf7169c46e9e998219b`) require running
+  `precheck-pr`, and for coding-agent changes, including the independent
+  pre-review score, reviewed base and head, and material validation gaps.
+  [precheck-pr/SKILL.md](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/.claude/skills/precheck-pr/SKILL.md)
+  (Git blob `5b53df394aaa1c2b49e6f684738c665e1a989e56`, exact-byte SHA-256
+  `4622030bbf604e034246b498e08c4d88d5d824d176a0b2c35c89f4cb4ed430ee`)
+  Step 5 ([L139-L164](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/.claude/skills/precheck-pr/SKILL.md#L139-L164))
+  applies when a coding agent wrote or modified any submitted code, tests, or
+  documentation, including mixed human and agent PRs. It requires a separate
+  subagent that did not contribute to the change to run `review-pr` in local
+  branch mode, loading the skill and rubric from the pinned target, or from a
+  pinned upstream `main` revision if either is absent there, while keeping the
+  Step 1 comparison range. Submission requires at least 80/100 and resolution
+  of blocking findings; rescore if the target, head, or material evidence
+  changes; if no subagent is available, keep submission pending. This does not
+  change the canonical `review-pr` checklist, authorization, or delivery
+  rules: an advisory score is still only produced when requested for a review,
+  and it does not replace blockers or the verdict. On v0.34.0, `AGENTS.md`
+  still describes `precheck-pr` as author self-checks, the template and
+  precheck skill lack this step, and `review-score.md` is absent. When
+  reviewing a main-targeted AI-authored PR, a missing score packet is a
+  precheck or process gap against this gate; it is not itself a `review-pr`
+  blocker, and this overlay still does not authorize posting or submitting
+  upstream reviews.
+- **Do not treat the tree as Apache-only.** After [#11521](https://github.com/vllm-project/vllm-omni/pull/11521)
+  (`3ec0a6ff812bf600c752bb3c45149e373a2da1ea`, 2026-12-03),
+  `vllm_omni/diffusion/models/sam3d_body/sam_licensed/` ships
+  [LICENSE](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/vllm_omni/diffusion/models/sam3d_body/sam_licensed/LICENSE)
+  (Git blob `015afa15981ce8e69d4aa5b707f4ad2e90513bec`, exact-byte SHA-256
+  `45000ae4936d9555b4958ba37e657ef49f199bba36b0dda03a813533384aa579`;
+  titled "SAM License", last updated November 19, 2025) and
+  [NOTICE](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/vllm_omni/diffusion/models/sam3d_body/sam_licensed/NOTICE)
+  (Git blob `420efa45e6cea37d3f63e6d3bad27eb56fef835c`, exact-byte SHA-256
+  `049521eb9390d4966e30786ce071947d45996d99c10e8307596c1c707e477539`).
+  The NOTICE states the Python files are adapted from
+  `facebookresearch/sam-3d-body` revision
+  `b5c765a0d89d789985e186d396315e7590887b94` and are under the SAM License,
+  not Apache 2.0. The license grant is non-transferable; redistribution must
+  be under the same agreement with a copy of it; use must comply with trade
+  controls (LICENSE 1.a, 1.b.i, 1.b.v).
+  [pyproject.toml](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/pyproject.toml)
+  (Git blob `58d39e0da47953e82e3d3cf25bd0a00224d6a7f8`) still declares
+  `license = "Apache-2.0"` at [L15](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/pyproject.toml#L15)
+  and adds package data `LICENSE` and `NOTICE` for
+  `vllm_omni.diffusion.models.sam3d_body.sam_licensed` at
+  [L220](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/pyproject.toml#L220).
+  The `check-spdx-header` hook in
+  [.pre-commit-config.yaml](https://github.com/vllm-project/vllm-omni/blob/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4/.pre-commit-config.yaml#L144)
+  (Git blob `a9b5638d5a483a027af9391b872ffd5d8df8f796`) excludes
+  `^vllm_omni/diffusion/models/sam3d_body/sam_licensed/`.
+  This tree is absent from v0.34.0. When reviewing similar vendored or
+  hook-excluded paths, read the bundled license and metadata rather than
+  assuming the package license line covers every directory. This is a source
+  audit of the merged tree, not a legal determination or a re-review of the
+  model implementation.
 
 This is a source and hosted-log audit, not an accelerator rerun or new
 adjudicated benchmark. Selection, deduplication, corpus and routing are
