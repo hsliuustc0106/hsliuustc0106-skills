@@ -1,0 +1,177 @@
+{
+  "repository": "vllm-project/afd-plugin",
+  "audited_at_utc": "2026-12-08T02:35:26Z",
+  "previous_audit": "5b2242d65df15d3a8f060b3f635b0dedb3084c17",
+  "main": "0a437464a87419b390fe068dd0bd3723c4f5a763",
+  "coverage": "Complete commit and changed-path metadata for the one main commit after the earlier 2026-12-08 pin; targeted source inspection of the DeepEP M2N routed-experts FFN move onto vLLM modular experts kernels, removed connector expert executors, handshake protocol deepep_m2n/7, receive-layout negotiation, and the updated connector/FFN design pages. Canonical review-pr skill and AGENTS.md unchanged. No upstream execution, accelerator run, verified current Weekly/Ready result, or new adjudication fixtures.",
+  "comparison": {
+    "commits": 1,
+    "changed_paths": 47,
+    "url": "https://github.com/vllm-project/afd-plugin/compare/5b2242d65df15d3a8f060b3f635b0dedb3084c17...0a437464a87419b390fe068dd0bd3723c4f5a763"
+  },
+  "release": {
+    "tag": "v0.34.0rc1",
+    "commit": "87262baa6760fe70a71761e394a4373207dab913",
+    "prerelease": true,
+    "main_commits_after_release": 26,
+    "url": "https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1",
+    "github_latest_excludes_prereleases": "v0.26.0rc1"
+  },
+  "queue": {
+    "open_prs": 14,
+    "eligible_prs": 0,
+    "required_labels": [
+      "high priority",
+      "ready"
+    ]
+  },
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "6e7df9b688f63c2e011fbc7ccfee3151d5cc33e1",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/AGENTS.md",
+      "sha256": "f85b55c06a71744aab5ae6c42078a76b5e1016424964b88974453a8e48cf2028",
+      "bytes": 13201
+    },
+    {
+      "path": ".agents/skills/review-pr/SKILL.md",
+      "git_blob_sha": "69819b767b26ca950c3fc889ca349f395f6c35c4",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/.agents/skills/review-pr/SKILL.md",
+      "sha256": "c4ecb2d6d9dd4830ffa3f6a9d7869457fba484e69aab69709827a34bcb9f2182",
+      "bytes": 11706
+    },
+    {
+      "path": ".agents/skills/review-pr/references/execution-and-safety.md",
+      "git_blob_sha": "7bac58e31edc996762e8b6317c88f870b2fea26d",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/.agents/skills/review-pr/references/execution-and-safety.md",
+      "sha256": "5080f83b343c15dde6c0ce8689596c79b51a8eb863beaf422bc691142a71703b",
+      "bytes": 6489
+    },
+    {
+      "path": "docs/design/module/index.md",
+      "git_blob_sha": "72a00454e64dbbe28faea813ff8cb8b4c95105a9",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/design/module/index.md",
+      "sha256": "ba132ce2a7219cfe424db8fa5569e018aa0c91c61edf877b1b4d86cb0c505f22",
+      "bytes": 8272
+    },
+    {
+      "path": "docs/design/module/connector_contracts.md",
+      "git_blob_sha": "353f9ed97bd92fde4f34f6535d3baf3dbebd1e5d",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/design/module/connector_contracts.md",
+      "sha256": "e9f55f5f6a043d20706c54da06ff6ced7d9331b0ee3c878ab68bb742b292b7b6",
+      "bytes": 33885
+    },
+    {
+      "path": "docs/design/module/ffn_runtime.md",
+      "git_blob_sha": "5768a8c6471bf4bceec1897b4583c4b58ccc119d",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/design/module/ffn_runtime.md",
+      "sha256": "8431cc17bc19726b5bb6c12d5c0bf34a8586fa7d222343b6954126de5aac89b6",
+      "bytes": 36106
+    },
+    {
+      "path": "docs/design/module/model_integration.md",
+      "git_blob_sha": "1b9b19503ab84b2ca72ec6a324529f25b91edb7b",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/design/module/model_integration.md",
+      "sha256": "c08853cbc2cc67a0d9ac4c5d7d2a263c1dcdab26390e2d2c166580cfd287554b",
+      "bytes": 42166
+    },
+    {
+      "path": "docs/design/module/e2e_testing.md",
+      "git_blob_sha": "da92eec2fd974de15640864401c96817820c99d8",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/design/module/e2e_testing.md",
+      "sha256": "3e18af678df562c09ea582273830b16eeae3c4d9a3548b584a50f17f2c8c6393",
+      "bytes": 28678
+    },
+    {
+      "path": "docs/gpu/STANDALONE_FFN_SERVICE.md",
+      "git_blob_sha": "0ff9b736c7f1a8dc2126b87aabd7768342e681e7",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/gpu/STANDALONE_FFN_SERVICE.md",
+      "sha256": "1691bea6056a5f743ae86f3453d26f3de9bc9a5c33d85140f50f2f680321f1a3",
+      "bytes": 10749
+    },
+    {
+      "path": "docs/gpu/DEEPEP_M2N_CONNECTOR_USER_GUIDE.md",
+      "git_blob_sha": "3f74c8ec782dafacf01dd784057c959c7b921756",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/gpu/DEEPEP_M2N_CONNECTOR_USER_GUIDE.md",
+      "sha256": "d6e799d67db2f282cc6a7bd8dd0ed9252251076e7dcfd3b6dfc7a94363054c21",
+      "bytes": 25009
+    },
+    {
+      "path": "docs/support.md",
+      "git_blob_sha": "c6bb31ab0744c3e91172a333209ea7709228f3de",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/docs/support.md",
+      "sha256": "29ebade5877b52b5d90411f82c4ce35da0e652ed1571ff7e0ad2847bedd28e86",
+      "bytes": 8508
+    },
+    {
+      "path": "recipe/gpu/common/afd_colocation.sh",
+      "git_blob_sha": "69e8a1e68beb234cae769a9d8abf324589f7c2b2",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/recipe/gpu/common/afd_colocation.sh",
+      "sha256": "df766a3c779aff3d8386a167ef1a42acfb1a13931753373856b0fc827245e879",
+      "bytes": 8683
+    },
+    {
+      "path": "afd_plugin/ffn_faas/platforms/gpu/settings.py",
+      "git_blob_sha": "98155c1b433e437eaf3e38ae935da6bc1396e1b4",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/afd_plugin/ffn_faas/platforms/gpu/settings.py",
+      "sha256": "bdf024255f2390c68151e051f3114471f03f65cf10b2b5c0731d8e3097e58d57",
+      "bytes": 2815
+    },
+    {
+      "path": "afd_plugin/ffn_faas/platforms/gpu/backend.py",
+      "git_blob_sha": "0f3c42f6bd0592d574f47c411a812396783b1c31",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/afd_plugin/ffn_faas/platforms/gpu/backend.py",
+      "sha256": "53bbcb93c2cf7412f3843b9ef1c00c22a1c32258bf6867cf7df28fc0657b72e9",
+      "bytes": 9393
+    },
+    {
+      "path": "afd_plugin/connectors/gpu/deepep_m2n/transport.py",
+      "git_blob_sha": "f8ca1ee502cce340ba7ced1a6f7f4a88bec903e8",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/afd_plugin/connectors/gpu/deepep_m2n/transport.py",
+      "sha256": "e738de7e04d1de503de6e32a19ae5e568c1cc6d56c4e66347fd00cb2c640a110",
+      "bytes": 9362
+    },
+    {
+      "path": "afd_plugin/connectors/metadata.py",
+      "git_blob_sha": "1a044a72dd9f96bea424daada0dcdc54915afc8a",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/afd_plugin/connectors/metadata.py",
+      "sha256": "4ed79bf4c4ff8c5ff553b48e5b9e113a79e69453435793b889f965a074370d99",
+      "bytes": 26100
+    },
+    {
+      "path": "afd_plugin/model_executor/ffn/gpu/routed_experts.py",
+      "git_blob_sha": "02c9c36bd31168d7b0e8265646815c7207353626",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/afd_plugin/model_executor/ffn/gpu/routed_experts.py",
+      "sha256": "9fcc3a871156b9a079ce166cc7633899e420a265c50fcb032d42670d84f36aa3",
+      "bytes": 30036
+    },
+    {
+      "path": "pyproject.toml",
+      "git_blob_sha": "4519dd5081fdc5003237ea19612a4ec1f61434f8",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/pyproject.toml",
+      "sha256": "10d59fef226a1bd1052c87da1fbbdefe5f57ce92d7375a65a05a11154764f579",
+      "bytes": 5656
+    },
+    {
+      "path": "uv.lock",
+      "git_blob_sha": "0d958c86ea692f248485f9e533971336a834553f",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/uv.lock",
+      "sha256": "f1a99097fc1f4f7d2bafaa523e349d430076d8d3b2c2b59ecb9c82b1ba7c81f1",
+      "bytes": 926025
+    },
+    {
+      "path": ".buildkite/cuda/test-weekly.yml",
+      "git_blob_sha": "bef1e54048e4c531a702c2f0e9fad939f8dabac2",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/.buildkite/cuda/test-weekly.yml",
+      "sha256": "4771b9665ecc4d6f495f5c18c62c42e983260a437504fcc422a8d93b42921f3a",
+      "bytes": 2910
+    },
+    {
+      "path": ".buildkite/cuda/test-ready.yml",
+      "git_blob_sha": "b40fba9a1cdf4cf212e48e7d8e1b1b507ca2c1f0",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/0a437464a87419b390fe068dd0bd3723c4f5a763/.buildkite/cuda/test-ready.yml",
+      "sha256": "a34ada63696c3de6aa0a08361b4a35c6787cff0ed487bbea6420e2a4a7ae174c",
+      "bytes": 2113
+    }
+  ]
+}

@@ -15,7 +15,67 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-08 Asia/Shanghai
+## Current bounded refresh, 2026-12-08 Asia/Shanghai (later pin)
+
+[Source identities](audit-2026-12-08-later.json) pin main at
+[`0a437464`](https://github.com/vllm-project/afd-plugin/commit/0a437464a87419b390fe068dd0bd3723c4f5a763).
+That tip is one commit and 47 changed paths after the earlier same-day pin
+[`5b2242d`](https://github.com/vllm-project/afd-plugin/commit/5b2242d65df15d3a8f060b3f635b0dedb3084c17),
+and 26 commits and 214 changed paths beyond the latest published
+[v0.34.0rc1 prerelease](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1).
+The following check is targeted and main-only. GitHub's Latest endpoint
+still returns v0.26.0rc1; don't infer release coverage from main.
+
+- **DeepEP M2N routed-experts FFN now runs vLLM's modular experts kernels.**
+  [#680](https://github.com/vllm-project/afd-plugin/pull/680) removes AFD's
+  connector-local DeepGEMM experts executor
+  (`afd_plugin/connectors/gpu/deepep_m2n/{experts,deepgemm,fp8_quant}.py`).
+  The routed runner builds the model inside
+  `decomposed_routed_experts()` in
+  `model_executor/ffn/gpu/routed_experts.py`, which requires a modular
+  experts kernel; a monolithic `--moe-backend` fails before the weights
+  load. `--moe-backend` reaches vLLM unchanged. The standalone FFN
+  environment no longer pins Triton and no longer preflights a separate
+  DeepGEMM install.
+  The connector and the FFN experts meet in `connectors/metadata.py`:
+  `RoutedRows`, the `LayerExperts` callable, and `ExpertsSpec`.
+  `init_afd_connector` takes `experts_spec` in place of
+  `local_experts`; `LocalExpertWeights` and `FFNLocalExperts` are
+  gone. Handshake protocol is `deepep_m2n/7`: every rank adopts the
+  receive layout from the agreed `ExpertsSpec.expert_alignment`.
+  Alignment 128, for block-FP8 DeepGEMM with plain SiLU on SM90, selects
+  the expert-major receive that grouped DeepGEMM reads in place.
+  Alignment 1 selects the token-major receive and the kernel's `apply`,
+  including DeepGEMM on Blackwell.
+  `connector_extra_config.expert_backend` is an unknown key and is
+  rejected. Do not restore a copied experts executor or a Triton pin from
+  the earlier pin. Block-FP8 recipes set `--moe-backend deep_gemm` in
+  `FFN_ARGS` only; vLLM rejects `deep_gemm` for Attention's
+  unquantized experts if it is placed in `SERVE_ARGS`. On Hopper,
+  `--moe-backend auto` with an FP8 payload fails the handshake because
+  FlashInfer CUTLASS takes BF16 input only. The user guide also records
+  Triton as GPU-tested for block FP8; that path is token-major, not the
+  expert-major DeepGEMM receive.
+  Route connector and FFN reviews through the updated design pages
+  `docs/design/module/connector_contracts.md`,
+  `docs/design/module/ffn_runtime.md`, and
+  `docs/design/module/model_integration.md` at the reviewed head. The
+  canonical `.agents/skills/review-pr` skill and `AGENTS.md` are
+  unchanged from the earlier same-day pin. Earlier same-day notes on
+  standalone FFN launch, payload agreement, Weekly Worker/service split,
+  and NPU boundaries still apply where they do not conflict with this
+  experts-kernel change.
+  Author-reported unit, GPU, and E2E results in #680 are not runs
+  performed by this audit, and no current green Weekly result was
+  verified.
+
+The label catalog still contains exact `high priority` and `ready`.
+None of the 14 open PRs carries `high priority`. Selector behavior and
+the two historical defect/fix pairs (four correlated outcomes) are
+unchanged. No upstream tests, accelerator runs, or accuracy measurements
+were performed for this refresh.
+
+## Historical bounded refresh, 2026-12-08 Asia/Shanghai (earlier pin)
 
 [Source identities](audit-2026-12-08.json) pin main at
 [`5b2242d`](https://github.com/vllm-project/afd-plugin/commit/5b2242d65df15d3a8f060b3f635b0dedb3084c17).
