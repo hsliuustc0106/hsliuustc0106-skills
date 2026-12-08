@@ -1,4 +1,40 @@
-## Current bounded refresh, 2026-12-02 Asia/Shanghai
+## Current bounded refresh, 2026-12-09 Asia/Shanghai
+
+The [source manifest](audit-2026-12-09.json) inventories 20 commits and
+198 changed paths since December 2. This is a **partial source audit**.
+[Router main](https://github.com/vllm-project/router/commit/48382d9372bfae65809adab3a63ab46830bc7747) is
+22 commits ahead of the
+[v0.1.18 release tag](https://github.com/vllm-project/router/releases/tag/v0.1.18).
+The GitHub Release does not list uploaded assets; release publication alone
+does not establish wheel availability. The changes below are main-only.
+
+- [#584](https://github.com/vllm-project/router/pull/584) puts the canonical
+  review skill on main. Load the maintained skill at a pinned revision,
+  and read the matching contract checks or scoring rubric only as needed.
+  The earlier #336 proposal is no longer needed as a review source.
+- [#643](https://github.com/vllm-project/router/pull/643) adds opt-in hard
+  session pinning for regular HTTP with supported stateless policies.
+  P/D and OpenAI modes leave it disabled; KV-aware affinity is separate.
+  Review worker pin reuse and release on TTL/worker removal separately from
+  load balancing for new sessions. [Server mode boundaries](https://github.com/vllm-project/router/blob/48382d9372bfae65809adab3a63ab46830bc7747/src/server.rs#L80-L108).
+- [#533](https://github.com/vllm-project/router/pull/533) pairs predicted with
+  observed cached-token counts only for comparable HTTP attempts. Streaming
+  needs usage and clean EOF; native HTTP P/D attributes the count to selected
+  Prefill after usable Decode completion. gRPC produces no pairs.
+  Check exclusion reasons and denominators before comparing histograms.
+  [Metric semantics](https://github.com/vllm-project/router/blob/48382d9372bfae65809adab3a63ab46830bc7747/docs/load_balancing/kv_aware.md#L622-L647).
+- [#694](https://github.com/vllm-project/router/pull/694) prepares model
+  snapshots in the router-policy runner. A prepared snapshot does not
+  establish that replay ran or met a baseline; verify the executed cell and
+  its artifact separately.
+
+Both `High Priority` and `ready` still exist; the open High Priority search
+returned no candidates. The selector and delivery checkpoint are unchanged.
+The existing corpus covers two historical defect families and four correlated
+outcomes; no new adjudications or upstream runtime tests were performed.
+None of the 13 open personal-skills PR file lists overlaps this update.
+
+## Historical bounded refresh, 2026-12-02 Asia/Shanghai
 
 The [source manifest](audit-2026-12-02.json) inventories 26 commits and
 133 changed paths since the November 25 pin

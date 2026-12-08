@@ -11,8 +11,7 @@
   },
   "router": {
     "repository": "vllm-project/router",
-    "path": ".agents/skills/review-pr/SKILL.md",
-    "proposed_source": "https://github.com/vllm-project/router/pull/336"
+    "path": ".agents/skills/review-pr/SKILL.md"
   },
   "sciencediscovery": {
     "repository": "openJiuwen-ai/sciencediscovery",

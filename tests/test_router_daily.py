@@ -426,6 +426,27 @@ class EvidenceTests(unittest.TestCase):
             self.assertGreater(source["bytes"], 0)
             self.assertEqual(source["url"], f"https://github.com/{daily.REPOSITORY}/blob/{ref}/{path}")
 
+    def test_december_09_routes_to_maintained_canonical_review(self):
+        manifest = json.loads((SKILL / "references/audit-2026-12-09.json").read_text())
+        prior = json.loads((SKILL / "references/audit-2026-12-02.json").read_text())
+        loader = ROOT / "skills/repository-review-source/sources.json"
+        alias = json.loads(loader.read_text())["router"]
+        canonical = manifest["canonical"]
+        self.assertEqual(alias, {"repository": daily.REPOSITORY, "path": canonical["path"]})
+        self.assertTrue(canonical["on_main"])
+        self.assertEqual(canonical["pr"], 584)
+        self.assertEqual(manifest["previous_audit"], prior["main"])
+        self.assertEqual(manifest["release"]["commit"], prior["release"]["commit"])
+        self.assertEqual(len(manifest["commits"]), manifest["commits_since_previous_audit"])
+        self.assertEqual(manifest["commits"][0]["sha"], manifest["main"])
+        pins = manifest["sources"]
+        self.assertEqual(len(pins), len({pin["path"] for pin in pins}))
+        self.assertIn(canonical["path"], {pin["path"] for pin in pins})
+        for pin in pins:
+            self.assertEqual(pin["commit"], manifest["main"])
+            self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(pin["url"], f'https://github.com/{daily.REPOSITORY}/blob/{pin["commit"]}/{pin["path"]}')
+
     def test_november_audit_pins_new_pd_completion_and_ci_sources(self):
         data = json.loads((SKILL / "references/audit-2026-11-04.json").read_text())
         previous = json.loads((SKILL / "references/audit-2026-10-28.json").read_text())
