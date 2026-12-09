@@ -17,7 +17,19 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_sciencediscovery_daily.py` for executable normalized snapshots.
 
-## Current bounded audit, 2026-12-03 Asia/Shanghai
+## Current bounded audit, 2026-12-10 Asia/Shanghai
+
+- [Audited main](https://github.com/openJiuwen-ai/sciencediscovery/commit/48045547921c22774e8f0085a65b19883700de37) is 705 commits beyond the December 3 pin. The comparison API capped the changed-file list at 300; this is a partial audit of routing, release metadata, and selected jobs, not a full product review.
+- The configured canonical skill path is still absent on this pin, and [source PR 231](https://github.com/openJiuwen-ai/sciencediscovery/pull/231) is still closed unmerged. The issue-triage skill and CI instructions are not substitutes for a project-owned PR-review skill. The public catalog returned 74 labels, including `ready` but no exact `high priority`; the personal dual-label query returned zero with no incomplete-results flag. Do not reinterpret `priority:P0` or `priority:P1` as the personal queue label. No review targets were selected.
+- The latest [GitHub Release is v0.4.2](https://github.com/openJiuwen-ai/sciencediscovery/releases/tag/v0.4.2), tagged at `05582d92bfe7cb20fbdab62852940988fe801eaf` (119 main-only commits after the tag at this audit). It links installers on GitCode and has zero attached GitHub assets. The source application manifest still says `0.4.0` at both pins; do not infer the built artifact's version or availability from that manifest or the release title. The GitCode targets and installed version were not validated in this pass.
+- Match CI claims to the run, job, and mode. On the audited main, [merge-group CI](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/48325772082) passed UT, ST, mocked coverage, and selected L3; both installer jobs skipped. The separate [ad-hoc macOS Package run](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/48331484747) uploaded its GitHub package artifact, but skipped both signing-secret materialization and signed-uninstaller upload. Its subsequent GitCode upload failed. This is neither a signing failure nor evidence of signed or mirrored delivery.
+- The [signed installer job](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/48252302465/job/148130953689) cited in [#2304](https://github.com/openJiuwen-ai/sciencediscovery/issues/2304) is a different run: notarization was accepted, then DMG signing hung until cancellation. Require a signed package job that completes, a downloadable DMG with a verified signature, and first-launch evidence. The [Windows Package run](https://github.com/openJiuwen-ai/sciencediscovery/actions/runs/48312492760) completed native D7 and uploaded the installer at its own pin; that is not an interactive real-device result or proof for a different release tag.
+
+No canonical policy or queue behavior changed. Historical case pins below
+remain calibration examples; this audit did not run upstream product or
+real-model tests.
+
+## Previous bounded audit, 2026-12-03 Asia/Shanghai
 
 This Thursday-morning refresh (~10:20 Asia/Shanghai) supersedes the November 26
 routing below. The historical case pins and personal exact-label queue are
