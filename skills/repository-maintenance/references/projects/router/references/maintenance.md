@@ -1,4 +1,66 @@
-## Current bounded refresh, 2026-12-09 Asia/Shanghai
+## Current bounded refresh, 2026-12-09 Asia/Shanghai (later pin)
+
+[Source identities](audit-2026-12-09-later.json) pin main at
+[`1e693ab4`](https://github.com/vllm-project/router/commit/1e693ab45534a248d85d2a388a983fb6099c420f).
+That tip is one commit and 19 changed paths after the earlier same-day pin
+[`48382d93`](https://github.com/vllm-project/router/commit/48382d9372bfae65809adab3a63ab46830bc7747),
+and 23 commits ahead of the
+[v0.1.18 release tag](https://github.com/vllm-project/router/releases/tag/v0.1.18).
+The GitHub Release still lists no uploaded assets; release publication alone
+does not establish wheel availability. The change below is main-only.
+
+- [#564](https://github.com/vllm-project/router/pull/564) makes the HTTP
+  prefix-preparation budget configurable. `--prefix-preparation-timeout-ms`
+  defaults to 1000 and is bounded to 1–60000 milliseconds. One request's
+  candidate HTTP workers share that deadline while preparing token IDs
+  through `/render` or `/tokenize`, for `cache_aware` and `kv_aware`.
+  The regular HTTP router and the P/D HTTP preparation call sites that
+  previously passed a hardcoded one-second budget now pass this configured
+  value. The default duration is unchanged; the classification of a miss
+  is not. Probes still run at most eight at a time. The earlier pin seeded
+  unfinished workers as `preparation_unavailable`. At this tip, a worker
+  whose probe never starts, starts after the shared deadline, times out on
+  the request, or finishes at or after the deadline is
+  `preparation_timeout` and is skipped for cache scoring. A closed or
+  otherwise failed transport remains `preparation_unavailable`. The
+  per-request client timeout of five seconds is replaced by the remaining
+  shared deadline, and the `/tokenize` fallback spends only what that
+  deadline has left. A successful body decoded or normalized after the
+  deadline is dropped instead of earning cache credit.
+  The cache-aware note says HTTP workers that miss the shared deadline are
+  routed by load. The unit test
+  `cache_aware_keeps_prefix_placement_when_a_slow_render_fits_the_budget`
+  uses mock HTTP workers: a budget shorter than a slow render loses the
+  cached-prefix placement, and a longer budget restores it. That test is
+  source evidence, not a run performed by this audit.
+  Troubleshooting says alerts that match only `preparation_unavailable`
+  miss slow workers. `preparation_timeout` is recorded in
+  `vllm_router_kv_routing_inputs_total`, including `transport="pd"` and
+  `transport="pd_decode"`, and in the `fallback` label of
+  `vllm_router_pd_prefill_decisions_total`.
+  The Python `RouterArgs` field is appended last so existing positional
+  constructors keep their binding.
+  Do not infer that gRPC direct token-id preparation uses this deadline,
+  that the change is in v0.1.18, or that a latency result was measured.
+  [Shared deadline](https://github.com/vllm-project/router/blob/1e693ab45534a248d85d2a388a983fb6099c420f/src/backend/preprocess.rs#L441-L519),
+  [CLI flag](https://github.com/vllm-project/router/blob/1e693ab45534a248d85d2a388a983fb6099c420f/docs/cli_reference.md#L113),
+  [KV-aware timeout note](https://github.com/vllm-project/router/blob/1e693ab45534a248d85d2a388a983fb6099c420f/docs/load_balancing/kv_aware.md#L43),
+  and the [metric distinction](https://github.com/vllm-project/router/blob/1e693ab45534a248d85d2a388a983fb6099c420f/docs/load_balancing/kv_aware.md#L717).
+
+The canonical `.agents/skills/review-pr/SKILL.md` and its contract-check
+and scoring references are unchanged from the earlier same-day pin.
+Earlier same-day notes on that canonical skill, the hard HTTP session pin,
+KV prediction telemetry, and performance-runner snapshot preparation still
+apply where they do not conflict with this preparation-budget change.
+
+Both `High Priority` and `ready` still exist; the open High Priority search
+returned no candidates. The selector and delivery checkpoint are unchanged.
+The existing corpus covers two historical defect families and four correlated
+outcomes; no new adjudications or upstream runtime tests were performed.
+None of the 13 open personal-skills PR file lists overlaps this update.
+Skills PR #6 and PR #17 heads are unchanged (`68d7b38` / `f01a5df`).
+
+## Historical bounded refresh, 2026-12-09 Asia/Shanghai (earlier pin)
 
 The [source manifest](audit-2026-12-09.json) inventories 20 commits and
 198 changed paths since December 2. This is a **partial source audit**.

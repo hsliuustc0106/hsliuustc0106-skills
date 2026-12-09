@@ -447,6 +447,49 @@ class EvidenceTests(unittest.TestCase):
             self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(pin["url"], f'https://github.com/{daily.REPOSITORY}/blob/{pin["commit"]}/{pin["path"]}')
 
+    def test_december_09_later_pin_records_prefix_preparation_budget(self):
+        later = json.loads((SKILL / "references/audit-2026-12-09-later.json").read_text())
+        earlier = json.loads((SKILL / "references/audit-2026-12-09.json").read_text())
+        self.assertEqual(later["repository"], daily.REPOSITORY)
+        self.assertEqual(later["previous_audit"], earlier["main"])
+        self.assertEqual(later["main"], "1e693ab45534a248d85d2a388a983fb6099c420f")
+        self.assertEqual(later["commits_since_previous_audit"], 1)
+        self.assertEqual(len(later["commits"]), 1)
+        self.assertEqual(later["commits"][0]["sha"], later["main"])
+        self.assertIn("#564", later["commits"][0]["subject"])
+        self.assertEqual(len(set(later["changed_paths"])), 19)
+        self.assertEqual(later["release"]["tag"], "v0.1.18")
+        self.assertEqual(later["release"]["commit"], earlier["release"]["commit"])
+        self.assertEqual(later["release"]["main_commits_after_release"], 23)
+        self.assertEqual(later["canonical"], earlier["canonical"])
+        self.assertFalse(later["selection_policy_changed"])
+        self.assertFalse(later["live_review_checkpoint_advanced"])
+        self.assertEqual(later["sample_size"]["new_adjudicated_outcomes"], 0)
+        self.assertEqual(later["overlap_check"]["router_path_overlap"], False)
+        pins = later["sources"]
+        paths = [pin["path"] for pin in pins]
+        self.assertEqual(len(paths), len(set(paths)))
+        for required in (
+            "src/backend/preprocess.rs",
+            "docs/load_balancing/kv_aware.md",
+            "docs/cli_reference.md",
+            ".agents/skills/review-pr/SKILL.md",
+        ):
+            self.assertIn(required, paths)
+        earlier_paths = {pin["path"] for pin in earlier["sources"]}
+        self.assertTrue(earlier_paths.issubset(set(paths)))
+        for pin in pins:
+            self.assertEqual(pin["commit"], later["main"])
+            self.assertRegex(pin["git_blob_sha"], r"^[0-9a-f]{40}$")
+            self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
+            self.assertGreater(pin["bytes"], 0)
+            self.assertEqual(pin["url"], f'https://github.com/{daily.REPOSITORY}/blob/{pin["commit"]}/{pin["path"]}')
+        maintenance = (SKILL / "references/maintenance.md").read_text()
+        self.assertIn("## Current bounded refresh, 2026-12-09 Asia/Shanghai (later pin)", maintenance)
+        self.assertIn("## Historical bounded refresh, 2026-12-09 Asia/Shanghai (earlier pin)", maintenance)
+        self.assertIn("audit-2026-12-09-later.json", maintenance)
+        self.assertIn("#564", maintenance)
+
     def test_november_audit_pins_new_pd_completion_and_ci_sources(self):
         data = json.loads((SKILL / "references/audit-2026-11-04.json").read_text())
         previous = json.loads((SKILL / "references/audit-2026-10-28.json").read_text())
