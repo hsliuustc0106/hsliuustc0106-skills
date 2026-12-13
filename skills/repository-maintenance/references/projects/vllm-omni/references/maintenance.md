@@ -18,7 +18,36 @@ Validate delivered repository identities as owner/name and compare them
 case-insensitively; malformed identities are unknown, not another repository.
 See `tests/test_omni_daily.py` for executable normalized snapshots.
 
-## Bounded audit, 2026-12-07 Asia/Shanghai
+## Bounded audit, 2026-12-14 Asia/Shanghai
+
+Compared [the previous pin to current main](https://github.com/vllm-project/vllm-omni/compare/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4...679f2c71958c0988f610b3aa2f137d2341b175b7):
+191 commits ahead, none behind. The [canonical review entrypoint](https://github.com/vllm-project/vllm-omni/blob/679f2c71958c0988f610b3aa2f137d2341b175b7/.claude/skills/review-pr/SKILL.md)
+and `AGENTS.md` have the same Git blobs as the previous pin. This pass sampled
+[#11874](https://github.com/vllm-project/vllm-omni/pull/11874) and
+[#12083](https://github.com/vllm-project/vllm-omni/pull/12083), not all 191 commits.
+
+- **Prove optional-dependency isolation at model resolution, not just at an
+  import line.** In #12083, importing AURA's config previously executed the
+  parent package initializer and loaded pipeline dependencies on a path that
+  never selected AURA. The [merged regression](https://github.com/vllm-project/vllm-omni/blob/4fcab36c7a4e7d19628e0ec5b612c72dd57593c4/tests/diffusion/models/kyutai_aura/test_kyutai_aura_forward.py)
+  uses a fresh interpreter to check that the resolver loads config but not the
+  heavy modules, and separately checks that the lazy public exports still
+  resolve. Do not globally hide shared packages such as `soxr`: that can break
+  unrelated upstream imports before the assertion runs. The module-isolation
+  test does not replace startup validation in the affected deployment.
+- **Verify inclusion on the release tag, not by merge state or version text.**
+  [v0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1)
+  is a prerelease aligned with upstream vLLM 0.35.0. [Stable v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)
+  remains a separate target. The [exact comparison](https://github.com/vllm-project/vllm-omni/compare/4fcab36c7a4e7d19628e0ec5b612c72dd57593c4...3c25397fae0dad53c8c6fbadc8b569dfaf830af4)
+  places rc1 36 commits behind the #12083 merge, so rc1 does not contain that
+  merge. For a backport, compare patch content and confirm the equivalent commit
+  is reachable from the cut tag. A candidate branch or GitHub Release alone
+  does not prove the contents of a distributed wheel.
+
+These are public source and release-history checks. No Dynamo startup, device
+benchmark, package install, or upstream PR review was executed in this pass.
+
+## Previous bounded audit, 2026-12-07 Asia/Shanghai
 
 Frozen [upstream main](https://github.com/vllm-project/vllm-omni/commit/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4)
 (`[Doc] Update vLLM-Omni WeChat QR code`, #11760).
