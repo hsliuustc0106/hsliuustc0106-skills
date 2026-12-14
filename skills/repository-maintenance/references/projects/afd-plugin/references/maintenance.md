@@ -15,7 +15,39 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-08 Asia/Shanghai (later pin)
+## Current bounded refresh, 2026-12-15 Asia/Shanghai
+
+[Source identities](audit-2026-12-15.json) pin main at
+[`ea479930`](https://github.com/vllm-project/afd-plugin/commit/ea479930aebc69fadce43e05c0c9c2dc5071333f), 12 commits after the previous
+audit and 38 beyond the published [v0.34.0rc1 prerelease](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1).
+This is a targeted main-only refresh, not a review of all 126 changed paths.
+
+- **AgentX is now a whole-deployment trace replay, not a performance result.**
+  [#744](https://github.com/vllm-project/afd-plugin/pull/744) adds a harness that includes prefill and records
+  client latency/throughput and server KV and queue metrics. For a performance
+  claim, check both cells' locked dataset revision, context cap, seed, workload
+  window, warmup and initial cache state. Record the actual prefill/decode
+  hardware and concurrency separately: the shipped native and AFD load
+  profiles deliberately use different concurrencies. An unmatched row is a
+  measurement at that configuration, not an isolated AFD speedup.
+- **Check raw artifacts, not just a table row.** The
+  [summarizer](https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/tools/benchmarks/agentx/summarize.py)
+  retains incomplete cells and lists missing metrics separately. A completed
+  cell with missing measurements is not valid evidence for a conclusion
+  that depends on those measurements. Read `run.env`, the client and server
+  exports, and match metrics endpoints to roles. The reported GB200 native
+  P/D smoke proves one harness path ran; it does not qualify the Ascend proxy
+  path, provide an independently rerun comparison, or establish a speedup.
+- **Documentation review:** the canonical review skill now explicitly checks
+  same-PR semantic documentation updates, duplicated sources of truth, and
+  stale references ([#732](https://github.com/vllm-project/afd-plugin/pull/732)). Load the skill at the
+  reviewed revision rather than copying its rules here.
+
+Both required labels still exist. None of the 13 open PRs had both
+`high priority` and `ready` at this audit. The selector and historical
+adjudication cases are unchanged; no upstream or device tests were run.
+
+## Historical bounded refresh, 2026-12-08 Asia/Shanghai (later pin)
 
 [Source identities](audit-2026-12-08-later.json) pin main at
 [`0a437464`](https://github.com/vllm-project/afd-plugin/commit/0a437464a87419b390fe068dd0bd3723c4f5a763).

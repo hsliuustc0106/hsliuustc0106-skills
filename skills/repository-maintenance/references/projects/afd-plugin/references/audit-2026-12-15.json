@@ -1,0 +1,60 @@
+{
+  "repository": "vllm-project/afd-plugin",
+  "audited_at_utc": "2026-12-14T16:00:40.954Z",
+  "previous_audit": "0a437464a87419b390fe068dd0bd3723c4f5a763",
+  "main": "ea479930aebc69fadce43e05c0c9c2dc5071333f",
+  "coverage": "Bounded source audit of AgentX harness evidence and current canonical review-skill documentary guidance; no upstream tests, accelerator run, or review-accuracy measurement.",
+  "comparison": {
+    "commits": 12,
+    "changed_paths": 126,
+    "url": "https://github.com/vllm-project/afd-plugin/compare/0a437464a87419b390fe068dd0bd3723c4f5a763...ea479930aebc69fadce43e05c0c9c2dc5071333f"
+  },
+  "release": {
+    "tag": "v0.34.0rc1",
+    "commit": "87262baa6760fe70a71761e394a4373207dab913",
+    "prerelease": true,
+    "main_commits_after_release": 38,
+    "url": "https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1",
+    "github_latest_excludes_prereleases": "v0.26.0rc1"
+  },
+  "queue": {
+    "open_prs": 13,
+    "eligible_prs": 0,
+    "required_labels": [
+      "high priority",
+      "ready"
+    ]
+  },
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "6e7df9b688f63c2e011fbc7ccfee3151d5cc33e1",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/AGENTS.md",
+      "bytes": 13201
+    },
+    {
+      "path": ".agents/skills/review-pr/SKILL.md",
+      "git_blob_sha": "a3c47fc8df8c8948d7ab556fb48407ef676b1b9f",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/.agents/skills/review-pr/SKILL.md",
+      "bytes": 13129
+    },
+    {
+      "path": "docs/design/module/index.md",
+      "git_blob_sha": "72a00454e64dbbe28faea813ff8cb8b4c95105a9",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/docs/design/module/index.md",
+      "bytes": 8272
+    },
+    {
+      "path": "tools/benchmarks/agentx/README.md",
+      "git_blob_sha": "df89cc730927c3d13260ec051d795abb1c776984",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/tools/benchmarks/agentx/README.md",
+      "bytes": 9320
+    },
+    {
+      "path": "tools/benchmarks/agentx/summarize.py",
+      "git_blob_sha": "6e1785ea27505da3926894fb1a5c3cde46b69089",
+      "url": "https://github.com/vllm-project/afd-plugin/blob/ea479930aebc69fadce43e05c0c9c2dc5071333f/tools/benchmarks/agentx/summarize.py",
+      "bytes": 14791
+    }
+  ]
+}
