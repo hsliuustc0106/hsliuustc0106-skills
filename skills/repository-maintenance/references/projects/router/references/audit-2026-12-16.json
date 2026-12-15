@@ -1,0 +1,174 @@
+{
+  "repository": "vllm-project/router",
+  "audited_on_asia_shanghai": "2026-12-16",
+  "previous_audit": "1e693ab45534a248d85d2a388a983fb6099c420f",
+  "main": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+  "commits_since_previous_audit": 12,
+  "changed_paths": [
+    ".buildkite/README.md",
+    ".buildkite/release-pipeline.yml",
+    ".buildkite/scripts/publish-release-images.sh",
+    ".buildkite/test-ready.yml",
+    "Cargo.lock",
+    "Cargo.toml",
+    "docs/assets/WeChat.png",
+    "docs/cli_reference.md",
+    "docs/load_balancing/kv_aware.md",
+    "docs/load_balancing/kv_layout_examples.md",
+    "py_src/vllm_router/router.py",
+    "py_src/vllm_router/router_args.py",
+    "py_src/vllm_router/version.py",
+    "py_src/vllm_router/worker_kv_layout/__init__.py",
+    "py_src/vllm_router/worker_kv_layout/engine_layout.py",
+    "py_src/vllm_router/worker_kv_layout/http_endpoint.py",
+    "pyproject.toml",
+    "src/backend/preprocess.rs",
+    "src/kv_index/layout/capabilities.rs",
+    "src/kv_index/layout/mod.rs",
+    "src/kv_index/layout/tests.rs",
+    "src/kv_index/source/binding.rs",
+    "src/kv_index/source/discovery.rs",
+    "src/kv_index/source/discovery/probe.rs",
+    "src/kv_index/source/discovery/tests.rs",
+    "src/kv_index/source/events/subscriber.rs",
+    "src/kv_index/source/events/subscriber_tests.rs",
+    "src/lib.rs",
+    "src/main.rs",
+    "src/policies/cache_aware.rs",
+    "src/policies/kv_aware.rs",
+    "src/policies/mod.rs",
+    "src/policies/power_of_two.rs",
+    "src/routers/http/pd_router.rs",
+    "src/routers/http/vllm_pd_router.rs",
+    "src/server.rs",
+    "tests/python/buildkite/test_upload_pipeline.py",
+    "tests/python/e2e/pd_disagg_vllm/run_accuracy_test.sh",
+    "tests/python/integration/test_grpc_pd_disagg.py",
+    "tests/python/test_worker_kv_layout.py",
+    "tests/python/unit/test_arg_parser.py",
+    "tests/rust/grpc_pd_routing.rs"
+  ],
+  "commits": [
+    {
+      "sha": "571cc99248638fd62089a0580edf2732706fde14",
+      "subject": "fix(pd): initialize role-specific cache_aware policies on worker registration (#471)"
+    },
+    {
+      "sha": "156dc572d54eea0f3112207f388c91585671bc4a",
+      "subject": "feat(kv-aware): discover HTTP worker KV layouts (#688)"
+    },
+    {
+      "sha": "b95a0cffd1947a0556ddb79799fce146ef2d8145",
+      "subject": "fix(pd): read ledger load and build the cache tree for Program prefill picks (#311)"
+    },
+    {
+      "sha": "305549cf2f20e78eb21eb61ee8d7f7520e256e67",
+      "subject": "perf(kv-index): spend tokio coop budget instead of yielding per live frame (#702)"
+    },
+    {
+      "sha": "8515595a67c4c29d2b2f6a56a761cb7d61687a50",
+      "subject": "feat(server): add --listen-backlog option for the client-facing listener (#712)"
+    },
+    {
+      "sha": "6c23542b6aff4200d652b7f2afd125ebeccfb80b",
+      "subject": "docs: refresh WeChat group QR code (#714)"
+    },
+    {
+      "sha": "f691b131d4a57fa40ee3b439bbe29d0de555ef77",
+      "subject": "ci: publish nightly and release Docker tags from x86_64 independently of ARM64 (#715)"
+    },
+    {
+      "sha": "d4653e26e7097ad5036465d4a32fa95e61a45653",
+      "subject": "fix(power_of_two): combine cached load with local counter to avoid thundering herd (#178)"
+    },
+    {
+      "sha": "5c4a0f0e0d77ae3b87d96a8a149454ab4380d792",
+      "subject": "ci(buildkite): filter ready L4 jobs and use 2 GPUs for P/D smokes (#721)"
+    },
+    {
+      "sha": "d60aa27e9d780e77e7f11a628e7e3d94fe06b83f",
+      "subject": "ci: use the small CPU release queue and propagate PyPI upload failures (#722)"
+    },
+    {
+      "sha": "5596144405774e3c44275e27aba7a08b7c0e0137",
+      "subject": "Send transfer_id to prefill and decode for the NIXL connector (#338)"
+    },
+    {
+      "sha": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "subject": "chore: bump version to 0.1.18.1 (#723)"
+    }
+  ],
+  "release": {
+    "tag": "v0.1.18.1",
+    "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+    "published_at": "2026-12-15T13:52:57Z",
+    "github_release_assets": 0
+  },
+  "coverage": "Partial source audit: HTTP KV layout discovery, NIXL transfer correlation, and release/Ready CI evidence. No upstream tests or artifact publication verification.",
+  "overlap_check": {
+    "open_prs": 13,
+    "router_path_overlap": false
+  },
+  "open_pr_metadata": 149,
+  "eligible_prs": 0,
+  "selection_policy_changed": false,
+  "new_adjudicated_outcomes": 0,
+  "sources": [
+    {
+      "path": ".agents/skills/review-pr/SKILL.md",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "beecc9cd4119245ffca897320ff8edfcdca1c2e7",
+      "sha256": "f9bb628093e093b1a19dd242b0f03599f16e3b932ece1a483bfd875afdf35a4a",
+      "bytes": 4976,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/.agents/skills/review-pr/SKILL.md"
+    },
+    {
+      "path": "docs/load_balancing/kv_aware.md",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "65af6937f2eee2f436aa15c0d2b2a67e718f9709",
+      "sha256": "e1e8a6bb0a7cc20aa45ef4a401b9694f65c20964f9e6ad20c27a46ee7e749e63",
+      "bytes": 22421,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/docs/load_balancing/kv_aware.md"
+    },
+    {
+      "path": "py_src/vllm_router/worker_kv_layout/http_endpoint.py",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "dac7612d2f7cfa726cf312c763c654ea0a731034",
+      "sha256": "6099d994bfaf4c481a35a0498ae97d7c217d8a636f07f1b892b8da683aba5ac5",
+      "bytes": 4783,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/py_src/vllm_router/worker_kv_layout/http_endpoint.py"
+    },
+    {
+      "path": "src/routers/http/vllm_pd_router.rs",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "2e841c0f61e11b6e7f79b148da748f2b285ea3ac",
+      "sha256": "ebf5a8670f489b308f04bd522ba5e94051e4f547675f35fd51ee5435584f510a",
+      "bytes": 378497,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/src/routers/http/vllm_pd_router.rs"
+    },
+    {
+      "path": ".buildkite/test-ready.yml",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "f41f18a8c48f4423ca38a364e1e597d91c1dc9a0",
+      "sha256": "d45573b8cde1e20f322021064a0f515203d17fb4e4e76d6516fc8529570964b7",
+      "bytes": 8857,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/.buildkite/test-ready.yml"
+    },
+    {
+      "path": ".buildkite/release-pipeline.yml",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "78ab42637c7b6ab5b0e8235aa017df4b0c0db0e6",
+      "sha256": "c0a73bf0f1383f1b03ff287e14ce73b437044fd8df9b0885283fc4f2f33b22d3",
+      "bytes": 11945,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/.buildkite/release-pipeline.yml"
+    },
+    {
+      "path": ".buildkite/scripts/publish-release-images.sh",
+      "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+      "git_blob_sha": "22ac494acf72941727a311ea1fbbf839e9222dda",
+      "sha256": "c8de1f46d81ef214f477ea68cd3841195a66586b6f98a1eda3e9b8aeabbb9969",
+      "bytes": 1672,
+      "url": "https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/.buildkite/scripts/publish-release-images.sh"
+    }
+  ]
+}

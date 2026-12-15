@@ -1,4 +1,37 @@
-## Current bounded refresh, 2026-12-09 Asia/Shanghai (later pin)
+## Current bounded refresh, 2026-12-16 Asia/Shanghai
+
+[Source manifest](audit-2026-12-16.json) records 12 commits and 42 changed
+paths since the prior audit. Main and the
+[v0.1.18.1 tag](https://github.com/vllm-project/router/releases/tag/v0.1.18.1)
+point to the same commit. That establishes source inclusion, not the
+availability of PyPI wheels or Docker images.
+
+- [#688](https://github.com/vllm-project/router/pull/688) adds automatic
+  hybrid KV layout discovery for HTTP workers that expose a compatible
+  runtime report. Review that the reported DP ranks, cache groups, block
+  sizes and publisher topics describe the running workers; a successful HTTP
+  request alone is not proof of usable KV scoring. Keep explicit-layout
+  and unavailable-report coverage, and do not assume native gRPC gets the
+  HTTP discovery path. See the [pinned layout contract](https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/docs/load_balancing/kv_aware.md#L25-L45).
+- [#338](https://github.com/vllm-project/router/pull/338) gives NIXL an
+  explicit per-request transfer ID. The two halves of one request must
+  agree, while concurrent requests must differ. Check both P/D payloads,
+  not only a successful completion, and keep MooncakeV2's behavior
+  separate. The [pinned concurrency test](https://github.com/vllm-project/router/blob/c8703ba0c5835e23eae4ff36fd28a845e83e6b6f/src/routers/http/vllm_pd_router.rs#L8294)
+  uses mock backends, not a live NIXL data-transfer run.
+- [#721](https://github.com/vllm-project/router/pull/721) changes Ready P/D
+  smokes to two GPUs. Treat these as smoke evidence, not a topology or
+  performance matrix. [#715](https://github.com/vllm-project/router/pull/715)
+  decouples x86_64 Docker tag publishing from ARM64, and
+  [#722](https://github.com/vllm-project/router/pull/722) propagates PyPI
+  upload failures. Verify the artifact and architecture independently;
+  the GitHub Release has no attached assets.
+
+The canonical review entrypoint and selector are unchanged. The complete
+149-open-PR scan found no High Priority + ready candidate. This was a
+partial source audit with no new adjudications or upstream runtime tests.
+
+## Historical bounded refresh, 2026-12-09 Asia/Shanghai (later pin)
 
 [Source identities](audit-2026-12-09-later.json) pin main at
 [`1e693ab4`](https://github.com/vllm-project/router/commit/1e693ab45534a248d85d2a388a983fb6099c420f).

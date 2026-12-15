@@ -485,10 +485,34 @@ class EvidenceTests(unittest.TestCase):
             self.assertGreater(pin["bytes"], 0)
             self.assertEqual(pin["url"], f'https://github.com/{daily.REPOSITORY}/blob/{pin["commit"]}/{pin["path"]}')
         maintenance = (SKILL / "references/maintenance.md").read_text()
-        self.assertIn("## Current bounded refresh, 2026-12-09 Asia/Shanghai (later pin)", maintenance)
+        self.assertIn("## Historical bounded refresh, 2026-12-09 Asia/Shanghai (later pin)", maintenance)
         self.assertIn("## Historical bounded refresh, 2026-12-09 Asia/Shanghai (earlier pin)", maintenance)
         self.assertIn("audit-2026-12-09-later.json", maintenance)
         self.assertIn("#564", maintenance)
+
+    def test_december_16_audit_pins_router_release_and_changed_contracts(self):
+        refs = SKILL / "references"
+        data = json.loads((refs / "audit-2026-12-16.json").read_text())
+        previous = json.loads((refs / "audit-2026-12-09-later.json").read_text())
+        self.assertEqual(data["repository"], daily.REPOSITORY)
+        self.assertEqual(data["previous_audit"], previous["main"])
+        self.assertEqual(data["release"]["commit"], data["main"])
+        self.assertEqual(data["release"]["tag"], "v0.1.18.1")
+        self.assertEqual(data["commits_since_previous_audit"], len(data["commits"]))
+        self.assertEqual(len(data["changed_paths"]), len(set(data["changed_paths"])))
+        self.assertIs(data["selection_policy_changed"], False)
+        paths = {pin["path"] for pin in data["sources"]}
+        self.assertTrue({
+            ".agents/skills/review-pr/SKILL.md",
+            "py_src/vllm_router/worker_kv_layout/http_endpoint.py",
+            "src/routers/http/vllm_pd_router.rs",
+            ".buildkite/release-pipeline.yml",
+        }.issubset(paths))
+        for pin in data["sources"]:
+            self.assertEqual(pin["commit"], data["main"])
+            self.assertRegex(pin["git_blob_sha"], r"^[0-9a-f]{40}$")
+            self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
+        self.assertIn("(audit-2026-12-16.json)", (refs / "maintenance.md").read_text())
 
     def test_november_audit_pins_new_pd_completion_and_ci_sources(self):
         data = json.loads((SKILL / "references/audit-2026-11-04.json").read_text())
