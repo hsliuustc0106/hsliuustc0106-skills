@@ -17,7 +17,16 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_sciencediscovery_daily.py` for executable normalized snapshots.
 
-## Current bounded audit, 2026-12-10 Asia/Shanghai
+## Current bounded audit, 2026-12-17 Asia/Shanghai
+
+- [Audited main](https://github.com/openJiuwen-ai/sciencediscovery/commit/549adb0c2a6346a51b36cf31320eab9645846232) is 466 commits ahead of the December 10 recheck. The compare API returned its first 300 paths; this is a focused source, CI, and release audit, not exhaustive coverage.
+- The configured canonical skill still returns not found at that SHA; [source PR 231](https://github.com/openJiuwen-ai/sciencediscovery/pull/231) remains closed unmerged. The exact `ready` + `high priority` search returned no candidates. The public label catalog returned 74 names, including `ready` but neither `high priority` nor `high-priority`; do not broaden the queue. No project reviews were performed.
+- [#2536](https://github.com/openJiuwen-ai/sciencediscovery/pull/2536) changed dynamic UT/ST selection and added selector regressions. In the [audited CI workflow](https://github.com/openJiuwen-ai/sciencediscovery/blob/549adb0c2a6346a51b36cf31320eab9645846232/.github/workflows/ci.yml), the Runner restart/resume and remote sandbox approval/artifact-provenance journey steps now require prior success and a non-PR profile. Check the run's selected plan and actual step outcomes; ordinary PR CI or a configured non-PR step does not establish either journey ran.
+- The latest versioned [GitHub release shown is v0.4.2](https://github.com/openJiuwen-ai/sciencediscovery/releases/tag/v0.4.2), 588 main-only commits behind; rolling Daily Builds are separate. The release API listed zero attached assets for both at check time; linked mirror downloads were not verified. On main, [#2517](https://github.com/openJiuwen-ai/sciencediscovery/pull/2517) adds opt-in GitCode mirroring and macOS signing; [#2577](https://github.com/openJiuwen-ai/sciencediscovery/pull/2577) targets GitCode's own `main` rather than passing a GitHub SHA into the other repository. For a publication claim, verify the gated GitHub commit and build artifact, then the matching versioned mirror download and checksum. A GitCode branch pointer, green gate, or signing option alone is not evidence of a downloadable signed installer.
+
+This check did not run product CI, use live models, or download installers. The existing selector and adjudicated fixtures are unchanged.
+
+## Previous bounded audit, 2026-12-10 Asia/Shanghai
 
 - [Audited main](https://github.com/openJiuwen-ai/sciencediscovery/commit/48045547921c22774e8f0085a65b19883700de37) is 705 commits beyond the December 3 pin. The comparison API capped the changed-file list at 300; this is a partial audit of routing, release metadata, and selected jobs, not a full product review.
 - The configured canonical skill path is still absent on this pin, and [source PR 231](https://github.com/openJiuwen-ai/sciencediscovery/pull/231) is still closed unmerged. The issue-triage skill and CI instructions are not substitutes for a project-owned PR-review skill. The public catalog returned 74 labels, including `ready` but no exact `high priority`; the personal dual-label query returned zero with no incomplete-results flag. Do not reinterpret `priority:P0` or `priority:P1` as the personal queue label. No review targets were selected.
