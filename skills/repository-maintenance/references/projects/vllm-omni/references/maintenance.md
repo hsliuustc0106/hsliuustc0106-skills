@@ -18,6 +18,32 @@ Validate delivered repository identities as owner/name and compare them
 case-insensitively; malformed identities are unknown, not another repository.
 See `tests/test_omni_daily.py` for executable normalized snapshots.
 
+## Bounded audit, 2026-12-21 Asia/Shanghai
+
+The [previous pin to main comparison](https://github.com/vllm-project/vllm-omni/compare/679f2c71958c0988f610b3aa2f137d2341b175b7...1f40690aa411ebf8aa9a84cbadc04b87c9c7676f)
+is 187 commits ahead, none behind. This audit sampled two merged changes.
+At the new pin, [the canonical review skill](https://github.com/vllm-project/vllm-omni/blob/1f40690aa411ebf8aa9a84cbadc04b87c9c7676f/.claude/skills/review-pr/SKILL.md)
+names `check_forbidden_api.py` rather than `check_torch_cuda.py`;
+`AGENTS.md` is unchanged. Keep loading the target tree's skill.
+
+- **Green PR lint is not a clean-tree audit.** In [#11464](https://github.com/vllm-project/vllm-omni/pull/11464), [the PR workflow](https://github.com/vllm-project/vllm-omni/blob/9ca49bcf22d7b9c77691ce817d5e1f4d26177338/.github/workflows/pre-commit.yml#L31-L76)
+  checks the range from the merge commit's first parent through that commit;
+  shared Buildkite changes have an explicit full-pipeline validation branch.
+  When a patch changes a hook, exception, or shared CI input, inspect the
+  matching scope and regression tests, and say which check actually ran.
+- **Test both fresh and shared VAE cache cursors.** [#12512](https://github.com/vllm-project/vllm-omni/pull/12512)
+  replaces mutable default cursors on five resample paths without breaking
+  explicit caller-owned cursors. The [CPU regression](https://github.com/vllm-project/vllm-omni/blob/051250786940060c9380487fb9bfcb8ee6ad1d90/tests/diffusion/test_vae_feat_idx.py)
+  interleaves instances with fresh cache lists, then passes one shared cursor
+  through two layers and checks both slots. An end-to-end single request
+  alone does not test cross-call cursor isolation.
+
+These are main-tree source observations. The checked 0.35 tag is still
+[v0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1);
+[v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)
+is the stable comparison. No upstream test, device benchmark, or release
+artifact verification was performed.
+
 ## Bounded audit, 2026-12-14 Asia/Shanghai
 
 Compared [the previous pin to current main](https://github.com/vllm-project/vllm-omni/compare/5652e9b0fc94d62315d604cf812d77dfa4c8a7a4...679f2c71958c0988f610b3aa2f137d2341b175b7):
