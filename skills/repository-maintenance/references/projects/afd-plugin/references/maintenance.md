@@ -15,7 +15,66 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-15 Asia/Shanghai
+## Current bounded refresh, 2026-12-22 Asia/Shanghai
+
+Main [`e2f04f43`](https://github.com/vllm-project/afd-plugin/commit/e2f04f4313366e6955fe4add1b39d3ab87338397)
+is [six commits and 82 changed paths](https://github.com/vllm-project/afd-plugin/compare/ea479930aebc69fadce43e05c0c9c2dc5071333f...e2f04f4313366e6955fe4add1b39d3ab87338397)
+after the previous audit, and 44 commits beyond the published
+[v0.34.0rc1 prerelease](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1).
+This bounded source refresh targets GPU DeepEP M2N wire and transport changes;
+it does not claim review of all 82 paths or coverage of other branches.
+
+- **The FFN kernel now determines the wire, not a recipe flag.**
+  [#734](https://github.com/vllm-project/afd-plugin/pull/734) aligns the
+  connector with vLLM's MoE executor contracts. The pinned
+  [routed runner](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/afd_plugin/model_executor/ffn/gpu/routed_experts.py#L518-L566)
+  binds every layer before deriving the wire format and `ExpertsSpec`;
+  `connector_extra_config.payload_format` is now deprecated and ignored,
+  not a switch that forces FP8. The [guide](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/docs/gpu/DEEPEP_M2N_CONNECTOR_USER_GUIDE.md#L87-L121)
+  describes block-128 FP8 only when every bound kernel accepts that input,
+  otherwise BF16, and expert-major alignment only when every layer can
+  read grouped rows. Marlin is explicitly allowed on the Standard wire;
+  other Standard kernels are rejected. Verify the logged per-layer kernel,
+  chosen wire and alignment, the all-rank handshake, inactive `-1` routes,
+  and zero-row participants. Do not apply the old explicit-payload or
+  protocol-number rules below to newer heads. Treat [DeepSeek V4-Flash #739](https://github.com/vllm-project/afd-plugin/pull/739)
+  and [Gemma 4 #724](https://github.com/vllm-project/afd-plugin/pull/724)
+  as distinct model/kernel evidence; one model or wire does not validate
+  another. The current guide explicitly carries forward rather than
+  revalidates V4-Flash MXFP4/Marlin evidence across the new prepare/finalize path.
+- **Second transport is experimental, with explicit acceptance boundaries.**
+  [#686](https://github.com/vllm-project/afd-plugin/pull/686) adds
+  `transport: nixl_afd` to the [lazy transport registry](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/afd_plugin/connectors/gpu/deepep_m2n/transport.py#L34-L49),
+  retaining `afdep` as default. It requires NIXL AFD branch commit `2df93f25`
+  at this pin, not stock NIXL. Check transport agreement, one ElasticBuffer
+  per lane, connect-before-activate with unique lane keys, one exchange per
+  lane, device count and padding on captured token-major receive, and
+  collective drain/barrier before destroy. The [implementation](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/afd_plugin/connectors/gpu/deepep_m2n/nixl_afd.py#L171-L245)
+  owns partial-build cleanup; non-default `num_sms`, `num_qps` and `network`
+  are rejected for NIXL and combine SM handoff is unsupported. Review
+  the paired roles and actual graph/stage/replay paths, not just an import
+  or stand-in unit test. Author-reported one-node H100 GPU results were
+  28 pass / 2 skip for NIXL versus 30 pass for afdep, with ten Qwen3-30B-A3B
+  cases per transport; two GB200 nodes passed 12 NIXL multi-pod cases in
+  the reported configuration. Separately, GB200 single-node NIXL had five
+  FP8 DeepGEMM wire failures on an earlier revision; Humming, Marlin and
+  combine handoff gaps remain tracked in [#735](https://github.com/vllm-project/afd-plugin/issues/735).
+  Do not generalize these author measurements to all kernels, platforms,
+  independently verified current-head CI or a transport speedup.
+- **CI boundary:** the pinned [Ready](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/.buildkite/cuda/test-ready.yml)
+  still uses L4 unit/E2E and [Weekly](https://github.com/vllm-project/afd-plugin/blob/e2f04f4313366e6955fe4add1b39d3ab87338397/.buildkite/cuda/test-weekly.yml)
+  uses four H100 for DeepEP M2N device tests and separate Worker/service
+  graph+DBO cases. L4 Ready does not exercise this SM90+ transport; the
+  experimental NIXL option is not proof of a NIXL-specific Weekly run.
+  Review against the current branch-local canonical skill and connector,
+  FFN and model design contracts; record actual named CI jobs and skips.
+
+Both exact labels still exist. Of 20 open PRs, none carries both labels.
+The selector and the two historical defect/fix pairs are unchanged. This
+was source inspection only; no upstream tests or accelerator runs, no new
+adjudicated cases, and no review-accuracy or current Weekly-pass claim.
+
+## Historical bounded refresh, 2026-12-15 Asia/Shanghai
 
 [Source identities](audit-2026-12-15.json) pin main at
 [`ea479930`](https://github.com/vllm-project/afd-plugin/commit/ea479930aebc69fadce43e05c0c9c2dc5071333f), 12 commits after the previous
