@@ -1,4 +1,89 @@
-## Current bounded refresh, 2026-12-16 Asia/Shanghai
+## Current bounded refresh, 2026-12-23 Asia/Shanghai
+
+[Source manifest](audit-2026-12-23.json) inventories 34 commits and 166
+changed paths since the December 16 audit. Main is
+[`badbc0c8`](https://github.com/vllm-project/router/commit/badbc0c8b7116760d2c62b048e41bade45aa4463);
+the latest GitHub release remains
+[v0.1.18.1](https://github.com/vllm-project/router/releases/tag/v0.1.18.1),
+34 commits behind. Unlike the prior audit, [PyPI](https://pypi.org/project/vllm-router/0.1.18.1/)
+now lists both manylinux x86_64 and aarch64 wheels and a source archive
+(uploaded December 17). The GitHub release still has no attached assets.
+Listing files confirms publication metadata, not their installability or
+runtime behavior. The following deltas are main-only.
+
+- [#670](https://github.com/vllm-project/router/pull/670) joins external
+  Mooncake Store events with worker KV placement. Check the pool's
+  backend/tenant/namespace/group identity, all shard prefixes, restore rules
+  and mixed-media capability; a RAM/disk tail does not establish a full
+  restorable prefix across a hole. Store has no replay: reconnect or sequence
+  gap invalidates previous coverage and only fresh observed writes count.
+  Capacity exhaustion preserves tracked entries rather than admitting new
+  ones. Test gap/clear/remove and stale admission, not just successful cache
+  hits. See the [adapter](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/kv_index/source/events/mooncake_store.rs)
+  and [layout contract](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/load_balancing/kv_aware.md#L216-L254).
+  [#649](https://github.com/vllm-project/router/pull/649),
+  [#675](https://github.com/vllm-project/router/pull/675), and
+  [#655](https://github.com/vllm-project/router/pull/655) distinguish live-frame
+  age, sequence/recovery state, placement results and per-attempt decision
+  receipts. A quiet source can be exact; a fresh rejected frame is not proof
+  of repair. Unavailable receipt credit is null, not zero; it is an estimate,
+  not worker-observed cache reuse. Keep bounded labels, reusable source
+  metric slots and post-commit evidence separate from runtime latency.
+- [#579](https://github.com/vllm-project/router/pull/579) adds opt-in
+  NIXL-pull Prefill bypass for Decode's own verified cache. The
+  [admission path](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/vllm_pd_router/prefill_bypass.rs#L265-L383)
+  rechecks worker identity, idle occupancy and local KV revision when taking
+  the reservation. Check single-text eligibility, strict suffix/token
+  limits, freshness of capacity data and missing samples. P/D with EPD or
+  IGW is not this feature. Only the typed local-prefill refusal permits a
+  single split retry, before output; generic 422/transport failure must not
+  cause speculative replay. Test P never dispatched on accepted bypass,
+  release exactly once on refusal/drop, and both legs on split retry. Mock
+  routes prove payloads/accounting rather than a physical NIXL transfer.
+- [#444](https://github.com/vllm-project/router/pull/444) and
+  [#469](https://github.com/vllm-project/router/pull/469) use remaining
+  Prefill work from the Rust gRPC frontend to replace a request's existing
+  token charge without adding occupancy. Preserve the initial estimate if
+  there are no progress frames; progress after terminal release must not
+  recreate a slot. Progress-only messages must not emit a client role/output
+  or hide output in a combined message. [Prefill stream collection](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/backend/grpc.rs#L274-L296)
+  shares one absolute deadline and requires a finish frame; progress does
+  not restart the timeout. The
+  [documented expected minimum](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/load_balancing/kv_aware.md#L50)
+  is Router 0.2.0/vLLM 0.37.0 with `--enable-prefill-progress`, not the
+  published 0.1.18.1 package.
+- [#470](https://github.com/vllm-project/router/pull/470) bounds the HTTP
+  SSE forwarding queue to eight chunks, not eight bytes or bounded RSS.
+  Verify a slow but reading client is not timed out by total stream duration,
+  stalled readers stop the producer, client drop releases accounting, and
+  an out-of-band terminal error follows already queued frames even when the
+  queue is full. [#552](https://github.com/vllm-project/router/pull/552)
+  cancels blocked EPD siblings on encoder or metadata failure, including
+  the large fan-out path; backend transfer reclamation remains best-effort.
+  [#390](https://github.com/vllm-project/router/pull/390) preserves upstream
+  4xx/5xx on supported HTTP P/D paths despite unreadable error bodies; transport
+  failures without status use 502/504. Post-200 stream failures are not clean EOF.
+- [#601](https://github.com/vllm-project/router/pull/601) adds opt-in
+  plaintext gRPC worker authentication. Default is no bearer; only
+  startup-configured transports and their DP ranks can receive the shared
+  key. Dynamic/IGW addresses must not extend that allowlist. Verify health,
+  inference, control and P/D abort with both configured and unregistered
+  workers, invalid ASCII metadata and no credential leakage. See
+  [worker auth](https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/backend/auth.rs#L29-L110).
+  Separately, [#600](https://github.com/vllm-project/router/pull/600)
+  reconciles Pod registrations only after a completed relist, and
+  [#591](https://github.com/vllm-project/router/pull/591) resolves Service
+  EndpointSlices; track worker URL reuse, identity, partial relist failure
+  and role changes rather than assuming a registration event is readiness.
+
+Canonical review entrypoint and selector remain unchanged. A complete 105-open
+PR scan found no High Priority + ready pair. No new adequacy or accuracy
+sample was adjudicated. This is a partial source audit. No upstream
+Rust/Python, live routing, GPU, NIXL/Mooncake transfer, package installation
+or Docker artifact tests were run. Do not count inspected mock/regression
+source as an executed test.
+
+## Historical bounded refresh, 2026-12-16 Asia/Shanghai
 
 [Source manifest](audit-2026-12-16.json) records 12 commits and 42 changed
 paths since the prior audit. Main and the

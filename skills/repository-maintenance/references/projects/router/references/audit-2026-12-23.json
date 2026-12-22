@@ -1,0 +1,564 @@
+{
+  "repository": "vllm-project/router",
+  "audited_on_asia_shanghai": "2026-12-23",
+  "previous_audit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+  "main": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+  "commits_since_previous_audit": 34,
+  "changed_paths": [
+    ".buildkite/README.md",
+    ".buildkite/release-pipeline.yml",
+    ".buildkite/test-nightly.yml",
+    ".github/workflows/codeql-analysis.yml",
+    ".github/workflows/pre-commit.yml",
+    ".github/workflows/trivy.yaml",
+    "CHANGELOG.md",
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "docs/assets/WeChat.png",
+    "docs/backend/grpc.md",
+    "docs/backend/route_compatibility.md",
+    "docs/cli_reference.md",
+    "docs/load_balancing/README.md",
+    "docs/load_balancing/kv_aware.md",
+    "docs/pd_error_handling.md",
+    "docs/program_scheduling/pd-program-scheduling.md",
+    "docs/worker_canary.md",
+    "py_src/vllm_router/mini_lb.py",
+    "py_src/vllm_router/router.py",
+    "py_src/vllm_router/router_args.py",
+    "py_src/vllm_router/worker_kv_layout/engine_layout.py",
+    "py_src/vllm_router/worker_kv_layout/http_endpoint.py",
+    "py_src/vllm_router/worker_kv_layout/mooncake.py",
+    "scripts/check_cli_reference.py",
+    "src/backend/auth.rs",
+    "src/backend/control.rs",
+    "src/backend/convert.rs",
+    "src/backend/frontend.rs",
+    "src/backend/grpc.rs",
+    "src/backend/health.rs",
+    "src/backend/mod.rs",
+    "src/backend/preprocess.rs",
+    "src/config/types.rs",
+    "src/config/validation.rs",
+    "src/core/circuit_breaker.rs",
+    "src/core/mod.rs",
+    "src/core/token_bucket.rs",
+    "src/core/worker.rs",
+    "src/core/worker_canary.rs",
+    "src/core/worker_registry.rs",
+    "src/kv_decision.rs",
+    "src/kv_index/config.rs",
+    "src/kv_index/layout/capabilities.rs",
+    "src/kv_index/layout/mod.rs",
+    "src/kv_index/layout/restore.rs",
+    "src/kv_index/mod.rs",
+    "src/kv_index/routing_provider.rs",
+    "src/kv_index/source/binding.rs",
+    "src/kv_index/source/binding_tests.rs",
+    "src/kv_index/source/discovery.rs",
+    "src/kv_index/source/discovery/lifecycle.rs",
+    "src/kv_index/source/discovery/mooncake.rs",
+    "src/kv_index/source/discovery/observer.rs",
+    "src/kv_index/source/discovery/probe.rs",
+    "src/kv_index/source/discovery/reconcile.rs",
+    "src/kv_index/source/discovery/registration.rs",
+    "src/kv_index/source/discovery/tests.rs",
+    "src/kv_index/source/discovery/tests/mooncake.rs",
+    "src/kv_index/source/events/apply.rs",
+    "src/kv_index/source/events/event_stream.rs",
+    "src/kv_index/source/events/live_event_buffer.rs",
+    "src/kv_index/source/events/liveness.rs",
+    "src/kv_index/source/events/mod.rs",
+    "src/kv_index/source/events/mooncake_store.rs",
+    "src/kv_index/source/events/mooncake_store/placement.rs",
+    "src/kv_index/source/events/subscriber.rs",
+    "src/kv_index/source/events/subscriber_tests.rs",
+    "src/kv_index/source/events/transport.rs",
+    "src/kv_index/source/test_support.rs",
+    "src/kv_index/storage/mod.rs",
+    "src/kv_index/storage/page_table.rs",
+    "src/kv_index/storage/source_transaction.rs",
+    "src/lib.rs",
+    "src/main.rs",
+    "src/metrics.rs",
+    "src/middleware.rs",
+    "src/middleware/tests.rs",
+    "src/otel_http.rs",
+    "src/policies/cache_aware.rs",
+    "src/policies/consistent_hash.rs",
+    "src/policies/kv_aware.rs",
+    "src/policies/kv_aware/tests/mooncake_store.rs",
+    "src/policies/least_load.rs",
+    "src/policies/mod.rs",
+    "src/policies/power_of_two.rs",
+    "src/policies/random.rs",
+    "src/policies/rendezvous_hash.rs",
+    "src/policies/round_robin.rs",
+    "src/policies/sticky_least_loaded.rs",
+    "src/program_scheduling/binding/contract.rs",
+    "src/program_scheduling/binding/mod.rs",
+    "src/program_scheduling/binding/policy.rs",
+    "src/program_scheduling/binding/table.rs",
+    "src/program_scheduling/identity.rs",
+    "src/program_scheduling/scheduler_admission.rs",
+    "src/program_scheduling/scheduler_lifecycle.rs",
+    "src/protocols/anthropic.rs",
+    "src/protocols/mod.rs",
+    "src/protocols/spec.rs",
+    "src/request_identity.rs",
+    "src/routers/factory.rs",
+    "src/routers/http/dp_utils.rs",
+    "src/routers/http/epd.rs",
+    "src/routers/http/mod.rs",
+    "src/routers/http/openai_router.rs",
+    "src/routers/http/pd_kv_state.rs",
+    "src/routers/http/pd_profiling.rs",
+    "src/routers/http/pd_program_adapter.rs",
+    "src/routers/http/pd_request_error.rs",
+    "src/routers/http/pd_router.rs",
+    "src/routers/http/pd_types.rs",
+    "src/routers/http/pd_warm_remote.rs",
+    "src/routers/http/program_adapter.rs",
+    "src/routers/http/router.rs",
+    "src/routers/http/vllm_pd_router.rs",
+    "src/routers/http/vllm_pd_router/prefill_bypass.rs",
+    "src/routers/http/vllm_service_discovery.rs",
+    "src/routers/mod.rs",
+    "src/routers/router_manager.rs",
+    "src/routers/test_support.rs",
+    "src/routing_key/fbi.rs",
+    "src/routing_key/mod.rs",
+    "src/server.rs",
+    "src/service_discovery.rs",
+    "src/service_discovery/service_endpoints.rs",
+    "src/service_discovery/service_endpoints/tests.rs",
+    "src/service_discovery/tests/watcher.rs",
+    "src/wasm_middleware.rs",
+    "tests/python/buildkite/test_perf_job_retry.py",
+    "tests/python/e2e/pd_disagg_vllm/README.md",
+    "tests/python/e2e/pd_disagg_vllm/run_grpc_pd_accuracy_test.sh",
+    "tests/python/e2e/perf/README.md",
+    "tests/python/e2e/perf/baseline.py",
+    "tests/python/helpers/perf_job_retry.py",
+    "tests/python/helpers/router_manager.py",
+    "tests/python/integration/conftest.py",
+    "tests/python/integration/load_balancing/test_worker_metrics.py",
+    "tests/python/test_worker_kv_layout.py",
+    "tests/python/unit/test_arg_parser.py",
+    "tests/python/unit/test_mini_lb_stream.py",
+    "tests/python/unit/test_startup_sequence.py",
+    "tests/rust/api_endpoints_test.rs",
+    "tests/rust/common/mock_vllm_rs.rs",
+    "tests/rust/common/mock_worker.rs",
+    "tests/rust/common/mod.rs",
+    "tests/rust/common/pd_mock.rs",
+    "tests/rust/grpc_completion_frontend.rs",
+    "tests/rust/grpc_pd_routing.rs",
+    "tests/rust/grpc_policy_routing.rs",
+    "tests/rust/grpc_vs_http_e2e.rs",
+    "tests/rust/kv_decision_trace_test.rs",
+    "tests/rust/messages_api_test.rs",
+    "tests/rust/policy_registry_integration.rs",
+    "tests/rust/queue_timeout_http_test.rs",
+    "tests/rust/test_dp_routing.rs",
+    "tests/rust/test_epd_failure_timing.rs",
+    "tests/rust/test_pd_compatibility.rs",
+    "tests/rust/test_pd_error_observability.rs",
+    "tests/rust/test_pd_error_passthrough.rs",
+    "tests/rust/test_pd_program_scheduling.rs",
+    "tests/rust/test_pd_routing.rs",
+    "tests/rust/test_pd_warm_remote.rs",
+    "tests/rust/worker_canary.rs",
+    "tests/worker_health_metrics.rs"
+  ],
+  "commits": [
+    {
+      "sha": "5a3b94478d164ddb0caa6fe5046022173480fef6",
+      "subject": "feat(kv-aware): subscribe to Mooncake Store events (#670)"
+    },
+    {
+      "sha": "7743f0ef123d8de4f5614bfa4427e1d47294f459",
+      "subject": "[http]: bound the SSE forward queue so a stalled client stops the worker (#470)"
+    },
+    {
+      "sha": "6865c875b8e7c2dc2ebcff30e830e5bdfbad26f2",
+      "subject": "docs: fix README link depth in pd_disagg_vllm test (#698)"
+    },
+    {
+      "sha": "dc071d5cf093d37e979dc049209274905444e481",
+      "subject": "[Bugfix] Build the cache_aware tree for workers added in IGW mode (#342)"
+    },
+    {
+      "sha": "9f5787c8b95de8f7677b776ca157e0d3aec9d013",
+      "subject": "fix(minilb): preserve upstream HTTP error status codes for streaming requests (#693)"
+    },
+    {
+      "sha": "aa5a1f167d3e9b00a12e4ea3c267ba224c879022",
+      "subject": "fix(discovery): reconcile Pod workers after a completed relist (#600)"
+    },
+    {
+      "sha": "9f54bb0e6f69af2596ca85c683aebbf892797952",
+      "subject": "fix(power-of-two): count selections with one healthy worker (#656)"
+    },
+    {
+      "sha": "cf2089e6308701ceef5ed0939aea39f85f521a2b",
+      "subject": "ci: read PyPI token from a Buildkite cluster secret (#731)"
+    },
+    {
+      "sha": "ddf92bec12ac2b7322c1833ae8b55111db216b16",
+      "subject": "fix(epd): cancel sibling encoder calls when one fails (#552)"
+    },
+    {
+      "sha": "2e97a24ef6c11d842b573439f15ee904eba9c1b1",
+      "subject": "[Feature] Resolve Kubernetes Service endpoints from EndpointSlices (#591)"
+    },
+    {
+      "sha": "2647f5aad0a398fdace8b2d6a4a0ca7ccdad4b3d",
+      "subject": "fix(kv-aware): resolve external DP event ranks for HTTP workers (#716)"
+    },
+    {
+      "sha": "1dd0aad89dfacbed06ec2f2cabaad5d891ac0565",
+      "subject": "feat(kv-aware): expose KV event, source age, and placement lookup metrics (#649)"
+    },
+    {
+      "sha": "fed3085e3c0ac59c016bb633a57d6b1bfa35a82d",
+      "subject": "feat: add opt-in idle worker generation canaries (#645)"
+    },
+    {
+      "sha": "1ecea804720331e850d0bef4b42e4eeafb9e7871",
+      "subject": "docs: fix Python installation code blocks in the README (#111)"
+    },
+    {
+      "sha": "b96656303dc1caf68d43c61ec4ae9db8675aee68",
+      "subject": "ci: pin GitHub Actions to full commit SHAs (#150)"
+    },
+    {
+      "sha": "dfae1c63786d84208a1f70d57298f81f9aa05689",
+      "subject": "fix: authenticate HTTP worker cache flushes and load queries (#597)"
+    },
+    {
+      "sha": "5ad85a8de0a66433adee3ccbb73c8442027090eb",
+      "subject": "docs: refresh WeChat group QR code (#742)"
+    },
+    {
+      "sha": "f05b922861120b4247ea73db1c738a5c7f7c9153",
+      "subject": "feat(pd): add KV-aware prefill bypass routing (#579)"
+    },
+    {
+      "sha": "e75211fc52c77b308f0fa8f23b52a89c381a12bb",
+      "subject": "[Bugfix] Respect explicit token acquisition timeout (#248)"
+    },
+    {
+      "sha": "18f6a9701a39322cff12322c21d08ca4c5620545",
+      "subject": "fix(pd): preserve KV probe credentials for static workers (#750)"
+    },
+    {
+      "sha": "7c96d7e1602ae7d85bddc96c571e99a3bbad2bb6",
+      "subject": "perf(pd): overlap static Mooncake V1 prefill and decode dispatch (#717)"
+    },
+    {
+      "sha": "04f3736607e389a5711556386eed58042284c312",
+      "subject": "fix(igw): pass --prefill-policy / --decode-policy to the PD router in IGW mode (#559)"
+    },
+    {
+      "sha": "e79677bca3e941fb9c10c97dc55f943e64675fc9",
+      "subject": "fix(metrics): bound route labels for transparent proxy requests (#691)"
+    },
+    {
+      "sha": "1be9036a597e158d6ebed4b1549bf024efc273ed",
+      "subject": "fix(metrics): reuse worker slots across registration churn (#711)"
+    },
+    {
+      "sha": "9376b606809c6a789052fdbd7d8f3bfc91d48b65",
+      "subject": "feat(kv-aware): expose per-source KV recovery state (#675)"
+    },
+    {
+      "sha": "7e521cfb3bb922c15efade2ec002980030f362b0",
+      "subject": "test: raise health-check timeouts for parallel CI (#754)"
+    },
+    {
+      "sha": "a45c65a4231654c1b0801a9397bf22018b7bc8fd",
+      "subject": "feat(grpc): authenticate configured worker transports (#601)"
+    },
+    {
+      "sha": "b6dd7c1ca8887e8f324cef70125c9fa1d8836555",
+      "subject": "[CI/Build] Resume failed performance scenarios on job retry (#732)"
+    },
+    {
+      "sha": "73ccaa74f10af44fdacb19eae1814f1b1eda585f",
+      "subject": "fix: preserve upstream error statuses in vLLM P/D routing (#390)"
+    },
+    {
+      "sha": "c3d9a8d91c6d7d7bd0f7b76a74d471849d773f1c",
+      "subject": "feat(kv-aware): use prefill progress for colocated routing (#444)"
+    },
+    {
+      "sha": "b1b1d0d7ed64cbe66d836aa7847774235ae93f81",
+      "subject": "[Refactor][1/12] Separate Program binding policy, storage and request identity (#743)"
+    },
+    {
+      "sha": "c7ccd0b9680a0d4c17ccc52d9edcc02d7ea4667e",
+      "subject": "feat: add bounded KV decision receipts and routing spans (#655)"
+    },
+    {
+      "sha": "fe08e402f6cbad2187f1f5df4373367c5bcf5999",
+      "subject": "feat: first class anthropic /v1/messages route (http) (#450)"
+    },
+    {
+      "sha": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "subject": "feat(pd): use prefill progress for disaggregated routing (#469)"
+    }
+  ],
+  "release": {
+    "tag": "v0.1.18.1",
+    "commit": "c8703ba0c5835e23eae4ff36fd28a845e83e6b6f",
+    "published_at": "2026-12-15T13:52:57Z",
+    "github_release_assets": 0,
+    "pypi_observed": {
+      "url": "https://pypi.org/project/vllm-router/0.1.18.1/",
+      "files": [
+        "vllm_router-0.1.18.1-cp38-abi3-manylinux_2_28_aarch64.whl",
+        "vllm_router-0.1.18.1-cp38-abi3-manylinux_2_28_x86_64.whl",
+        "vllm_router-0.1.18.1.tar.gz"
+      ],
+      "upload_date_utc": "2026-12-17",
+      "installed_or_verified_bytes": false
+    }
+  },
+  "coverage": "Partial source audit focused on new KV data sources, prefill bypass, progress accounting, SSE backpressure, and worker authentication; no upstream runtime tests or live package installation.",
+  "overlap_check": {
+    "open_prs": 13,
+    "router_path_overlap": false
+  },
+  "open_pr_metadata": 105,
+  "eligible_prs": 0,
+  "selection_policy_changed": false,
+  "new_adjudicated_outcomes": 0,
+  "sources": [
+    {
+      "path": ".agents/skills/review-pr/SKILL.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "beecc9cd4119245ffca897320ff8edfcdca1c2e7",
+      "sha256": "f9bb628093e093b1a19dd242b0f03599f16e3b932ece1a483bfd875afdf35a4a",
+      "bytes": 4976,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/.agents/skills/review-pr/SKILL.md"
+    },
+    {
+      "path": ".agents/skills/review-pr/references/router-checks.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "ba3a2eb7849a84b43e4a628f61726aa7e52f17d8",
+      "sha256": "ebf3288554ea6995d9d20aff1b9014ee42dc5cb3ec05281c7c9632c2f3fbe0c6",
+      "bytes": 5712,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/.agents/skills/review-pr/references/router-checks.md"
+    },
+    {
+      "path": ".agents/skills/review-pr/references/review-score.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "73e1a54d58639b98f36b874d7f1bc7807869f261",
+      "sha256": "039ca943bed1277d47aefa31f9cc8e23e9885a2a896c3e3bf98fb3835843a0e5",
+      "bytes": 3136,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/.agents/skills/review-pr/references/review-score.md"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "24ffc5cb2a52063b5b846a516a24e0068848e1b4",
+      "sha256": "b863cab3f7c4d476bf178574981af1384ed04f1384608d32bb5815365517ae73",
+      "bytes": 1286,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/CONTRIBUTING.md"
+    },
+    {
+      "path": "docs/load_balancing/kv_aware.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "aa468f6b9970a49584773d3afde6b282c1ddba92",
+      "sha256": "1b1e0a104f98f8ae3d4a6268df61b764fa6b890e1c7c264caddf0301714b0e63",
+      "bytes": 33212,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/load_balancing/kv_aware.md"
+    },
+    {
+      "path": "docs/backend/grpc.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "04bfbf98717fc82109271eae80a9ba1f3c625359",
+      "sha256": "56d806665a30cd4cedfb681d52d62b48348da5786c99297de71f0e06d4752b7f",
+      "bytes": 20149,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/backend/grpc.md"
+    },
+    {
+      "path": "docs/pd_error_handling.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "cc8a95700a01b4db7671bfe80c587cd7ba0f1e8d",
+      "sha256": "03169175dfca89621260d62988bf50aea14a2a4d4945e039849d3c3d1a0f7afe",
+      "bytes": 1466,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/pd_error_handling.md"
+    },
+    {
+      "path": "src/kv_index/source/events/mooncake_store.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "1a25c928588b7e83ce206959ac063b63dc1f9ae8",
+      "sha256": "e918d26b0b37bd3b03945fce9998f681a530ae0c27cb9e1c932a9119adbee17d",
+      "bytes": 57989,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/kv_index/source/events/mooncake_store.rs"
+    },
+    {
+      "path": "src/kv_index/source/events/mooncake_store/placement.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "5ae1377f1c7ddaa3a9afdb064b11f3bd0383d84a",
+      "sha256": "cfee1e2d18ec56a701db4929b25603fd9588dcf6775dc7ab86bd2dd120013f67",
+      "bytes": 14441,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/kv_index/source/events/mooncake_store/placement.rs"
+    },
+    {
+      "path": "src/routers/http/vllm_pd_router/prefill_bypass.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "6f79aebeabd943421422af1f739c7f466c3a4d1f",
+      "sha256": "fa6d90626cbdb2d276d01346de6dc2a4e52e46ed7688d38ca2dbb7bed5cb573f",
+      "bytes": 25957,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/vllm_pd_router/prefill_bypass.rs"
+    },
+    {
+      "path": "src/policies/kv_aware.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "cdaae424ec4916a988716f1fce1cc9160695d7f9",
+      "sha256": "807c3061d90946f2058d87366aad0dcf8cb5dbc641834d88ebfa599de3d05f86",
+      "bytes": 304357,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/policies/kv_aware.rs"
+    },
+    {
+      "path": "src/backend/grpc.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "d4e3f7478ee1d1e1ff20a2b88965e9327158c563",
+      "sha256": "14701c3eae82fbacdb9ef98a3aa572c3f9ed2e108b87b6808a9225e2e8019eaf",
+      "bytes": 55978,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/backend/grpc.rs"
+    },
+    {
+      "path": "src/backend/auth.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "32401520b54704295b66f014008fc6ec288792ea",
+      "sha256": "b2df5bec5b915ff73380263bd367766e8fc73f3dd6bf8ef07fd4be2a129b5abf",
+      "bytes": 5116,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/backend/auth.rs"
+    },
+    {
+      "path": "src/routers/http/pd_types.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "b4be94a930e7001d07968fd00f78b8f9ffedd289",
+      "sha256": "132981800f9c527fe20db1651ba9d021df19d62bc716ac41bf2a142b2393b6df",
+      "bytes": 37440,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/pd_types.rs"
+    },
+    {
+      "path": "src/routers/http/router.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "bef5f53050779d66b01dba46c6b455a17831dd08",
+      "sha256": "dda14e0302ca3ee8381944a40cda41d0f03b456ef1951621cfccbdae8cfa5cf2",
+      "bytes": 514484,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/router.rs"
+    },
+    {
+      "path": "src/routers/http/epd.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "01aacadce8ea542a2575c1a6bf372fc201489733",
+      "sha256": "e1392826e387eaa9645cd87ad633e7447d6d4ac21448cf11481c757d36f5c072",
+      "bytes": 55629,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/epd.rs"
+    },
+    {
+      "path": "src/service_discovery.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "0f0e504707bbd4934e5246bb70186fe2a8b3c534",
+      "sha256": "d2370d6c3b43afe5da3c3031bfe52516f7d824efe007524482ce7735ec91e95d",
+      "bytes": 110055,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/service_discovery.rs"
+    },
+    {
+      "path": "src/service_discovery/service_endpoints.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "a8b5e70b02d6dd94db657934dda0d5930dff9dd2",
+      "sha256": "8e68f8945f8002e81f2fa7ecdf0d68be9be7d17341a1f2e0760a2187c8047267",
+      "bytes": 12141,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/service_discovery/service_endpoints.rs"
+    },
+    {
+      "path": "tests/rust/test_pd_routing.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "fd43725d3b7b749a2dbcc98bb65bde9b57455f47",
+      "sha256": "00b51d292c439833c80577552960dc9db26d1aec9bce98445701d7d54f7fda7c",
+      "bytes": 52532,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/tests/rust/test_pd_routing.rs"
+    },
+    {
+      "path": "tests/rust/kv_decision_trace_test.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "a0e514d0a95d41e958b378bab93b1dc2381455c5",
+      "sha256": "b9804b1e0efc9d302f001e1e9077dcf45a81d241a5e892c2d102d59f7bc160c2",
+      "bytes": 60382,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/tests/rust/kv_decision_trace_test.rs"
+    },
+    {
+      "path": "src/kv_decision.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "677b7507a05161e4c62498c64f0e046f63efd90c",
+      "sha256": "a56a1439b4c0e03107b4d077f3026ac15159f0b45fabff5631861d57b84c5576",
+      "bytes": 12441,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/kv_decision.rs"
+    },
+    {
+      "path": "docs/worker_canary.md",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "3eee200fb4138cec770c0c06c160f4b96b502659",
+      "sha256": "b6edf429f64823a297eaf1704c352bdfa6d6e9de084f9c35d75be4bfb3b09dea",
+      "bytes": 2932,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/docs/worker_canary.md"
+    },
+    {
+      "path": "src/core/worker_canary.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "c54c34507d230d6a82f80105d63db535fb2349d1",
+      "sha256": "8dd91423b44a458264edc6818d8f7fb6bd6d0cc54fd232bc99f8470d705f4478",
+      "bytes": 56115,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/core/worker_canary.rs"
+    },
+    {
+      "path": "tests/rust/worker_canary.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "b560268f6f1fb704ef39984bf080cfce43a3395e",
+      "sha256": "492b47626785d9c636976493a8050d51e434931c713628704c8320b9d34cc561",
+      "bytes": 7728,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/tests/rust/worker_canary.rs"
+    },
+    {
+      "path": "src/routers/http/pd_request_error.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "fad61a9cfb13d7f0c42cb4b55463eecad33b2a14",
+      "sha256": "0f8072ea4c8413af2ede8fd3bfa2839b936bf0bbac47b3964ad4d8be5fffa38e",
+      "bytes": 47472,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/routers/http/pd_request_error.rs"
+    },
+    {
+      "path": "src/core/token_bucket.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "e5dc59cda2d96324771b6131ee8d5c1e840aabc6",
+      "sha256": "4a359ed4f5c34bb2e601e284f6c9e3fe172fef8c1c82c3e013b156dfb32d87bd",
+      "bytes": 8846,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/core/token_bucket.rs"
+    },
+    {
+      "path": "src/protocols/anthropic.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "93e267eab75f8234f3d9e83538cea018372a9d91",
+      "sha256": "6d5eeaacd687cea946ba0717d20aa93ed2b1b8f0dd672ff17e2db9614fa43352",
+      "bytes": 26830,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/src/protocols/anthropic.rs"
+    },
+    {
+      "path": "tests/rust/messages_api_test.rs",
+      "commit": "badbc0c8b7116760d2c62b048e41bade45aa4463",
+      "git_blob_sha": "ec33ef93166c8bf7b129f0a62573c7465906893d",
+      "sha256": "636bc0161830e0a4a140452b729c1fa8dd7e138b1e60bc2e2254df35f68ee4a9",
+      "bytes": 20005,
+      "url": "https://github.com/vllm-project/router/blob/badbc0c8b7116760d2c62b048e41bade45aa4463/tests/rust/messages_api_test.rs"
+    }
+  ]
+}
