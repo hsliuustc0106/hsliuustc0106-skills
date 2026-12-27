@@ -18,6 +18,56 @@ Validate delivered repository identities as owner/name and compare them
 case-insensitively; malformed identities are unknown, not another repository.
 See `tests/test_omni_daily.py` for executable normalized snapshots.
 
+## Bounded audit, 2026-12-28 Asia/Shanghai
+
+The [previous pin to audited main comparison](https://github.com/vllm-project/vllm-omni/compare/1f40690aa411ebf8aa9a84cbadc04b87c9c7676f...1e05acbfd6048191cfbb8e135302a798a09850fe)
+reports 200 commits ahead, none behind; the API file list is capped at 300.
+This pass sampled the following four merged changes, not all 200.
+
+- **Trace implementation ownership before scoring.** [#12686](https://github.com/vllm-project/vllm-omni/pull/12686)
+  adds the mandatory production-diff
+  [boundary reference](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.claude/skills/review-pr/references/checks/implementation-boundaries.md)
+  to the [canonical review skill](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.claude/skills/review-pr/SKILL.md).
+  For an accelerator-specific fused kernel bundled with portable host work,
+  trace the selected and fallback consumers before calling it a portability
+  defect. The updated [score reference](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.claude/skills/review-pr/references/checks/review-score.md)
+  distinguishes confirmed contract breaks from justified specialization,
+  and counts one cause only once. Load the actual target-tree references;
+  a score is still advisory and only on request.
+- **Separate the published PR head from local author work.**
+  [#12122](https://github.com/vllm-project/vllm-omni/pull/12122) adds
+  [author readiness guidance](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.claude/skills/precheck-pr/references/review-readiness.md).
+  A local self-review draft cannot establish readiness of a different
+  published head; recheck the target and head before recommending re-review.
+  Use author precheck, not independent review, for this request type.
+- **An upgrade image's import compatibility is not device qualification.**
+  [#12418](https://github.com/vllm-project/vllm-omni/pull/12418) aligns main
+  with vLLM 0.36.0. The
+  [NPU image installer](https://github.com/vllm-project/vllm-omni/blob/41a7bb9b387121555e34ec764d1bdcc6474eab35/docker/install_npu_vllm.sh)
+  pins a core source revision and patches Ascend version guards;
+  [the check](https://github.com/vllm-project/vllm-omni/blob/41a7bb9b387121555e34ec764d1bdcc6474eab35/docker/check_npu_vllm.py)
+  validates installed/imported version and required planner functions.
+  [CPU tests](https://github.com/vllm-project/vllm-omni/blob/41a7bb9b387121555e34ec764d1bdcc6474eab35/tests/buildkite/test_npu_vllm.py)
+  reject version/planner mismatches and exercise guard-patch idempotence.
+  These do not establish successful NPU inference; require actual matching
+  image and backend evidence for that claim.
+- **A demoted test needs its destination and selector verified.**
+  [#13103](https://github.com/vllm-project/vllm-omni/pull/13103) adds a
+  [two-H100 Weekly selection](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.buildkite/cuda/test-weekly.yml)
+  for slow Qwen3-Omni cases, while the
+  [AMD Nightly selection](https://github.com/vllm-project/vllm-omni/blob/1e05acbfd6048191cfbb8e135302a798a09850fe/.buildkite/amd/test-amd-nightly.yml)
+  changes its expected counts and AITER smoke node IDs. Verify the old
+  case's effective replacement, marker, model/backend and cadence, not
+  just fewer jobs or matching aggregate counts. A collect-only test does
+  not prove device execution or unchanged coverage.
+
+Public refs checked: [v0.36.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.36.0rc1)
+points to the #12418 merge; [v0.35.0rc1](https://github.com/vllm-project/vllm-omni/releases/tag/v0.35.0rc1)
+and [v0.34.0](https://github.com/vllm-project/vllm-omni/releases/tag/v0.34.0)
+remain separate tags. The latest-release API was unavailable; no stable
+release or wheel publication is inferred from a tag or main-tree change.
+No upstream tests, accelerator runs, or new adjudicated cases were executed.
+
 ## Bounded audit, 2026-12-21 Asia/Shanghai
 
 The [previous pin to main comparison](https://github.com/vllm-project/vllm-omni/compare/679f2c71958c0988f610b3aa2f137d2341b175b7...1f40690aa411ebf8aa9a84cbadc04b87c9c7676f)
