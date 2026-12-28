@@ -15,7 +15,71 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-22 Asia/Shanghai
+## Current bounded refresh, 2026-12-29 Asia/Shanghai
+
+Main [`72bab6bf`](https://github.com/vllm-project/afd-plugin/commit/72bab6bfeed841797b4f341d6cce82e29926e392)
+is [12 commits / 257 changed paths](https://github.com/vllm-project/afd-plugin/compare/e2f04f4313366e6955fe4add1b39d3ab87338397...72bab6bfeed841797b4f341d6cce82e29926e392)
+after the previous audit and 56 commits beyond the latest published
+[v0.34.0rc1 prerelease](https://github.com/vllm-project/afd-plugin/releases/tag/v0.34.0rc1).
+The following is a bounded main-only audit, not a review of all 257 paths.
+
+- **0.36 upgrade: validate the pin, ordinary serving and both role lifecycles.**
+  [#790](https://github.com/vllm-project/afd-plugin/pull/790) integrates CUDA,
+  Ascend and the [engine lifecycle patch refactor #787](https://github.com/vllm-project/afd-plugin/pull/787).
+  The [runtime gate](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/afd_plugin/compat/vllm.py),
+  [runtime extra](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/pyproject.toml)
+  and [CUDA CI image](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/docker/Dockerfile.ci)
+  now target 0.36.0. The [installation record](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/docs/installation.md#ascend-npu-installation)
+  pins vLLM `770a0d5e`, vLLM-Ascend `86f638ed` and the immutable A5 image
+  digest; a moving nightly tag or Ascend distribution version alone is not
+  equivalent. Compare copied engine functions against the exact upstream
+  sources, including the AFD-off and overlapping-launch paths, and check
+  async Attention coordinator selection, FFN shutdown, documented wrapper
+  exceptions and same-PR pin coherence. The
+  [support record](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/docs/support.md)
+  reports 21 single-host H20 E2E cases and 12 single-host 950DT cases passed
+  at earlier integration revisions, not an independent current-main run.
+  All 21 CUDA cases shut down gracefully; only the three Mega NPU cases
+  did so, and the other nine logged internal forced termination. Do not
+  infer full accuracy, throughput, whole-fabric isolation or clean NPU
+  teardown from 33/33 functional passes.
+- **DeepEP M2N NCCL is a distinct functional fallback and now has a PR gate.**
+  [#754](https://github.com/vllm-project/afd-plugin/pull/754) adds
+  `transport: nccl` on SM80+, while `afdep` remains the default and
+  `afdep`/`nixl_afd` require SM90+. The
+  [transport contract](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/docs/design/module/connector_contracts.md)
+  permits flat role placement with NCCL. The
+  [implementation](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/afd_plugin/connectors/gpu/deepep_m2n/nccl.py#L3-L43)
+  delivers dense token-major rows to every FFN rank; check eager exact
+  per-rank counts versus fixed capture buckets, independent DBO lane
+  communicators, grouped transfers on the lane stream, partial-sum combine,
+  and collective PyNCCL/allocator preflight before communicator creation.
+  It is not an optimized per-expert transport or a performance claim.
+  [#782](https://github.com/vllm-project/afd-plugin/pull/782) expands
+  [Ready](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/.buildkite/cuda/test-ready.yml)
+  to seven native/P2P plus four M2N NCCL V2-Lite cases on four L4 GPUs:
+  eager, graph, graph + DBO and graph TP2 with standalone FFN service.
+  The NCCL eager and graph + DBO cases use 128 GSM8K samples with a
+  27% floor; inspect the actual selected cases, threshold, skips and
+  teardown. [Weekly](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/.buildkite/cuda/test-weekly.yml)
+  retains the L4 NCCL device job and separate H100 coverage; a green L4
+  gate does not qualify the SM90+ transports or every model.
+- **Fabric identity must match physical topology.**
+  [#765](https://github.com/vllm-project/afd-plugin/pull/765) replaces the
+  mis-sized legacy NVML fabric structure with the versioned query in
+  [network.py](https://github.com/vllm-project/afd-plugin/blob/72bab6bfeed841797b4f341d6cce82e29926e392/afd_plugin/connectors/gpu/deepep_m2n/network.py#L139-L174);
+  require completed fabric state and successful status before trusting a
+  clique ID. Review failed/unsupported-query fallback and multi-node
+  within-rack versus inter-domain behavior separately; byte-layout fixtures
+  are not NVL72 hardware qualification.
+
+Both exact labels still exist; none of the 16 open PRs carries both.
+Selection and the two historical adjudicated defect/fix pairs are unchanged.
+This audit does not qualify other model integrations, other branches, a
+current hosted Weekly result, upstream runtime tests, accelerator runs or
+review accuracy.
+
+## Historical bounded refresh, 2026-12-22 Asia/Shanghai
 
 Main [`e2f04f43`](https://github.com/vllm-project/afd-plugin/commit/e2f04f4313366e6955fe4add1b39d3ab87338397)
 is [six commits and 82 changed paths](https://github.com/vllm-project/afd-plugin/compare/ea479930aebc69fadce43e05c0c9c2dc5071333f...e2f04f4313366e6955fe4add1b39d3ab87338397)
