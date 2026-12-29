@@ -15,7 +15,43 @@ Serialize concurrent selection and delivery or reconcile reservations against
 the same ledger; the adapter does not enforce a cross-process cap. See
 `tests/test_afd_daily.py` for executable normalized snapshots.
 
-## Current bounded refresh, 2026-12-29 Asia/Shanghai
+## Current bounded refresh, 2026-12-30 Asia/Shanghai
+
+Main [`b5454a3a`](https://github.com/vllm-project/afd-plugin/commit/b5454a3a36349a5e0b781eea2f7fc7fd1e6cff93)
+is [three commits / 11 changed paths](https://github.com/vllm-project/afd-plugin/compare/72bab6bfeed841797b4f341d6cce82e29926e392...b5454a3a36349a5e0b781eea2f7fc7fd1e6cff93)
+beyond the prior audit. The latest published prerelease remains v0.34.0rc1;
+this is a main-only evidence refresh.
+
+- **A5 synchronous MXFP8 is deferred, not green.** [#803](https://github.com/vllm-project/afd-plugin/pull/803)
+  removes the 950DT V4-Flash 4A4F MXFP8 case from pytest and both CLI lists;
+  [#802](https://github.com/vllm-project/afd-plugin/issues/802) records the
+  restoration criteria. The bundled
+  [A2E binding](https://github.com/vllm-project/afd-plugin/blob/b5454a3a36349a5e0b781eea2f7fc7fd1e6cff93/csrc/npu/pybind/torch_binding.cpp#L136-L140)
+  exposes 12 arguments and returns five tensors, while the
+  [mode-4 capability probe](https://github.com/vllm-project/afd-plugin/blob/b5454a3a36349a5e0b781eea2f7fc7fd1e6cff93/afd_plugin/compat/npu/ops.py#L94-L148)
+  requires 14 arguments including positional `x_scale` and `quant_mode`;
+  a matching input schema alone does not prove the sixth scale output.
+  Require a bundled-build run restoring the original case ID, activation,
+  scale and routing checks, BF16 compatibility, ten exact answers, graph
+  evidence on all eight ranks and cleanup. Historical out-of-tree operator
+  runs do not qualify the shipped build.
+- **Distinguish liveness, correctness and graph evidence.** The
+  [E2E contract](https://github.com/vllm-project/afd-plugin/blob/b5454a3a36349a5e0b781eea2f7fc7fd1e6cff93/docs/design/module/e2e_testing.md#L354-L391)
+  keeps V4-Flash BF16 2A2F/8A8F as completion-only smoke. The V4.1 4A4F
+  manual watch now uses 512 MiB HCCL buffers on both roles ([#798](https://github.com/vllm-project/afd-plugin/pull/798));
+  three rounds of four nonempty responses and cleanup establish neither
+  accuracy nor graph replay. [#796](https://github.com/vllm-project/afd-plugin/pull/796)
+  clarifies the format for 65 Mega decode requests without relaxing the
+  eight-identical-integer and stop checks; the host fixture rejects an
+  extra equation. Do not treat a prompt or buffer adjustment as a model
+  accuracy or device-qualification improvement. Check actual artifacts,
+  selected cases, skipped coverage and paired hardware configuration.
+
+Both exact labels still exist; none of the 20 open PRs carries both.
+Selection and the two historical adjudicated defect/fix pairs are unchanged.
+No upstream execution, accelerator run, or review-accuracy claim.
+
+## Historical bounded refresh, 2026-12-29 Asia/Shanghai
 
 Main [`72bab6bf`](https://github.com/vllm-project/afd-plugin/commit/72bab6bfeed841797b4f341d6cce82e29926e392)
 is [12 commits / 257 changed paths](https://github.com/vllm-project/afd-plugin/compare/e2f04f4313366e6955fe4add1b39d3ab87338397...72bab6bfeed841797b4f341d6cce82e29926e392)
