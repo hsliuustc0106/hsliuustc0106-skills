@@ -1,4 +1,161 @@
-## Current bounded refresh, 2026-12-23 Asia/Shanghai
+## Current bounded refresh, 2026-12-30 Asia/Shanghai
+
+[Source manifest](audit-2026-12-30.json) inventories 45 commits and 288
+changed paths since the December 23 audit. Main is
+[`0c344fad`](https://github.com/vllm-project/router/commit/0c344fadbdd7c86bf0ff051bd49ced59a528581e);
+the latest GitHub release remains
+[v0.1.18.1](https://github.com/vllm-project/router/releases/tag/v0.1.18.1)
+at `c8703ba0`, 79 commits behind. The GitHub release still has no attached
+assets. [PyPI](https://pypi.org/project/vllm-router/0.1.18.1/) still lists
+the same 0.1.18.1 manylinux x86_64 and aarch64 wheels and source archive
+uploaded December 17. Listing files confirms publication metadata, not
+their installability or runtime behavior. The following deltas are
+main-only. The canonical review entrypoint
+`.agents/skills/review-pr/SKILL.md` and its contract-check and scoring
+references are unchanged. The serving-pipeline reference gained one
+`grpc_epd_routing` row; that is not a second review checklist.
+
+- [#658](https://github.com/vllm-project/router/pull/658) and
+  [#659](https://github.com/vllm-project/router/pull/659) add
+  `--session-affinity hard` and `soft`. The default remains `off`.
+  Hard keeps a returning session on the worker that first served it.
+  Soft keeps that pin while its load is below
+  `ceil((sum(load)+1)/n)` over the healthy workers the request can still
+  use, and otherwise places again with `--policy`. The pin is per model.
+  Session identity prefers body `vllm_xargs.agentic_context`, then
+  `agent_hint.session_id`, then the session headers, then
+  `session_params.session_id` and `session_id`. User, tenant, request,
+  correlation and trace ids do not create a pin. `kv_aware`,
+  `sticky_least_loaded`, `consistent_hash`, `rendezvous_hash` and OpenAI
+  mode log a warning and leave the pin off. In P/D, `--session-affinity`
+  now pins both stages, where earlier builds ignored it. A stage flag can
+  turn one stage off. Program turns and encoder requests are never pinned.
+  P/D does not retry a failed turn on another worker. See the
+  [session pin](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/load_balancing/README.md#L310).
+  [#839](https://github.com/vllm-project/router/pull/839) keeps a soft
+  retry on the pin that is current now, so fair share does not overwrite a
+  pin a concurrent turn already moved. The retry attempt itself can still
+  go to another healthy worker; the stored pin stays. Soft fair share must
+  use one load sample per worker. The
+  [regression](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/src/session_affinity.rs#L1430)
+  is source evidence, not a run performed by this audit.
+- [#766](https://github.com/vllm-project/router/pull/766) lets stock vLLM
+  with single-group full attention use Prefill bypass when Decode publishes
+  its own KV events. No worker patch is required. Router sends the full
+  request to D without `kv_transfer_params`. Thresholds apply to Router's
+  estimate; if cached blocks are evicted before execution, D may recompute
+  the whole prompt. Once dispatched to D, Router returns D's result and
+  does not retry through P. HTTP vLLM 0.30.0 has no `/kv_event_sources`,
+  so static event flags are required, and a live address alone does not
+  enable bypass. Static gRPC sources, static hybrid layouts, EPD and IGW
+  remain unsupported. See
+  [stock bypass](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/load_balancing/kv_aware.md#L211).
+- [#572](https://github.com/vllm-project/router/pull/572) adds experimental
+  optional prefix history, off by default, behind
+  `--kv-aware-completion-history`. It may break a tie only in regular
+  colocated mode when every eligible worker has verified zero KV credit,
+  preferring the longest matching prefix seen in the last 60 seconds.
+  History never discounts the input cost, and a `history_hint` receipt
+  still charges full Prefill with zero credited tokens. It needs at least
+  two workers of the same model, intra-node DP size 1, and no IGW or
+  Program scheduling. A second publisher rank disables history even if
+  only rank 0 is subscribed. See
+  [optional prefix history](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/load_balancing/kv_aware.md#L476).
+- [#797](https://github.com/vllm-project/router/pull/797) delivers KV-aware
+  Program scheduling for colocated and disaggregated serving, including
+  static gRPC P/D. Static gRPC Program placement requires static
+  `grpc://` URLs and NIXL pull, checks the served model and aliases, and
+  cannot be combined with `--epd-config`. Service discovery, warm remote
+  reads, LocalAppend and warm automatic TTL still require HTTP P/D.
+  `kv_aware` binding requires `capacity_first_binding`. The queue timeout
+  is one absolute deadline from registration through admission and P
+  permit acquisition, including a retry; expiry returns 429 before a new
+  attempt. [#814](https://github.com/vllm-project/router/pull/814) rejects
+  a remote Program turn before it queues on a Prefill that is already
+  unavailable. A warm-protocol turn returns 503 instead of joining that
+  permit queue; a turn declined to the cold path still waits. See
+  [static gRPC P/D](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/program_scheduling/pd-program-scheduling.md#L70).
+- [#553](https://github.com/vllm-project/router/pull/553) adds Rust gRPC
+  EPD for E+PD and E→P→D. The `Prompt.Media` handoff needs vLLM 0.36.0 or
+  later. `--epd-config` refuses startup and later worker adds when a gRPC
+  encoder or consumer is older, or when the engine version is empty or
+  unreadable. If any media item cannot be featured, the whole request is
+  sent raw. gRPC E→P→D cannot be combined with Program scheduling; gRPC
+  E+PD can. `vllm serve --grpc-port` on v0.36 is the Rust Inference
+  worker; `vllm serve --grpc` is the Python SMG server and is a different
+  API. The documented v0.36 data-URI parse cost is a worker frontend cost,
+  not a measured router result. See
+  [EPD](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/epd.md#L9).
+  Opt-in plaintext gRPC worker authentication now includes encoder URLs
+  from `--epd-config`, still only for startup-configured transports.
+- [#710](https://github.com/vllm-project/router/pull/710) adds parsed tool
+  calls and reasoning on gRPC chat, in JSON and SSE. Unknown parsers
+  return 400. Harmony models do not support parsed tools or reasoning on
+  this path. Unsupported tool and constraint combinations return 400; an
+  incompatible worker schema or parser returns 502. Without
+  `--epd-config`, multimodal gRPC chat still returns 400.
+  [#277](https://github.com/vllm-project/router/pull/277) makes tool
+  function `parameters` optional, and Rust callers constructing
+  `protocols::spec::Function` literals should add `strict: None`.
+  [#545](https://github.com/vllm-project/router/pull/545) stops pulling
+  `GenerateStream` when the SSE client stalls. Parsed streams use
+  `--sse-forward-stall-timeout-secs` (default 120); plain streams use the
+  request timeout. A stalled stream drains queued data before an error and
+  has no `[DONE]`. See
+  [capability boundaries](https://github.com/vllm-project/router/blob/0c344fadbdd7c86bf0ff051bd49ced59a528581e/docs/backend/grpc.md#L260).
+- [#825](https://github.com/vllm-project/router/pull/825) sends a
+  `/v1/completions` request with more than one prompt to Decode alone on
+  HTTP P/D with NIXL pull, Mooncake, MooncakeV2 or MoRI-IO, instead of
+  decoding later prompts from the first prompt's KV. NIXL push still uses
+  the two-stage handoff. Mooncake and MoRI-IO WRITE can pair prompts by
+  `transfer_id` on vLLM 0.36.0 and later; without a version check they
+  take Decode-only. Program turns skip Prefill admission on that
+  Decode-only path. A `prompt_embeds`-only body is still rejected because
+  `CompletionRequest.prompt` is required.
+- Other landed fixes need target-specific checks.
+  [#799](https://github.com/vllm-project/router/pull/799) records a 2xx
+  circuit-breaker success when the body ends, not at the headers, and
+  ignores a stale outcome if the circuit opened again after the attempt
+  was sent. A body dropped by the client is not a worker failure.
+  [#672](https://github.com/vllm-project/router/pull/672) reads
+  `power_of_two` load from vLLM `GET /load` (`server_load`). Stock vLLM
+  returns zero unless `--enable-server-load-tracking` is on; an all-zero
+  poll is discarded and local in-flight counts are used. `grpc://`
+  workers have no `/load`.
+  [#673](https://github.com/vllm-project/router/pull/673) honors configured
+  `consistent_hash` `virtual_nodes`; `0` still means the historical 160.
+  [#803](https://github.com/vllm-project/router/pull/803) keeps the
+  round-robin position per model under `--enable-igw`.
+  [#813](https://github.com/vllm-project/router/pull/813) reads KV layouts
+  from per-layer specs on vLLM 0.36 when `distinct_specs` is absent, and
+  still rejects incompatible mixed specs.
+  [#817](https://github.com/vllm-project/router/pull/817) reads
+  `router.vllm.ai/role` as `prefill` or `decode`; an unrecognized value
+  is an error, and an absent annotation is left for the consumer to
+  interpret.
+  [#785](https://github.com/vllm-project/router/pull/785) clamps
+  `min_tokens` to 1 on `/v1/responses` prefill.
+  [#837](https://github.com/vllm-project/router/pull/837) reports ZMQ
+  discovery bind errors during router startup instead of after waiting
+  for registrations.
+  [#763](https://github.com/vllm-project/router/pull/763) restored HTTP
+  router compilation after concurrent merges and adds no new review
+  contract.
+
+Canonical review entrypoint and selector remain unchanged. A complete
+117-open-PR scan found the `ready` label present and no open PR labeled
+`High Priority`, so there is no High Priority + ready candidate. The 13
+open personal-skills PRs do not change router paths. Skills PR #6 and
+PR #17 heads are unchanged (`68d7b38` / `f01a5df`). No new adequacy or
+accuracy sample was adjudicated. This is a partial source audit. No
+upstream Rust/Python, live routing, GPU, NIXL/Mooncake transfer, package
+installation or Docker artifact tests were run. Do not count inspected
+mock/regression source as an executed test. Router main checks observed
+during this pass were still queued or pending, so they are not passing
+evidence.
+
+## Historical bounded refresh, 2026-12-23 Asia/Shanghai
+
 
 [Source manifest](audit-2026-12-23.json) inventories 34 commits and 166
 changed paths since the December 16 audit. Main is
